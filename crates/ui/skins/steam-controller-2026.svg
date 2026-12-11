@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Steam Controller (2026), front view. Original artwork for omnipad, drawn in the same flat,
+     layered style as the other skins. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1550" height="1080" viewBox="0 0 1550 1080">
+<g id="Triggers">
+	<g id="BUTTON_LEFT_TRIGGER">
+		<path id="BUTTON_LEFT_TRIGGERBackground" fill="#4A494A" d="M215,180 C225,92 270,48 340,44 L450,42 C492,42 512,64 515,100 L520,180 Z"/>
+		<path id="BUTTON_LEFT_TRIGGERBorder" fill="none" stroke="#707373" stroke-width="2.5" stroke-linejoin="round" d="M215,180 C225,92 270,48 340,44 L450,42 C492,42 512,64 515,100 L520,180 Z"/>
+		<path id="BUTTON_LEFT_TRIGGERRidge" fill="none" stroke="#2B2A2B" stroke-width="2.5" stroke-linecap="round" d="M232,120 C255,82 290,66 340,64 L500,62"/>
+	</g>
+	<g id="BUTTON_RIGHT_TRIGGER">
+		<g transform="matrix(-1 0 0 1 1550 0)">
+			<path id="BUTTON_RIGHT_TRIGGERBackground" fill="#4A494A" d="M215,180 C225,92 270,48 340,44 L450,42 C492,42 512,64 515,100 L520,180 Z"/>
+			<path id="BUTTON_RIGHT_TRIGGERBorder" fill="none" stroke="#707373" stroke-width="2.5" stroke-linejoin="round" d="M215,180 C225,92 270,48 340,44 L450,42 C492,42 512,64 515,100 L520,180 Z"/>
+			<path id="BUTTON_RIGHT_TRIGGERRidge" fill="none" stroke="#2B2A2B" stroke-width="2.5" stroke-linecap="round" d="M232,120 C255,82 290,66 340,64 L500,62"/>
+		</g>
+	</g>
+</g>
+<g id="Bumpers">
+	<g id="BUTTON_5">
+		<path id="BUTTON_5Background" fill="#555455" d="M112,260 C128,168 196,106 300,98 L562,94 C592,94 602,110 600,134 L596,180 Z"/>
+		<path id="BUTTON_5Border" fill="none" stroke="#707373" stroke-width="2.5" stroke-linejoin="round" d="M112,260 C128,168 196,106 300,98 L562,94 C592,94 602,110 600,134 L596,180"/>
+		<path id="BUTTON_5Ridge" fill="none" stroke="#2B2A2B" stroke-width="2.5" stroke-linecap="round" d="M136,205 C160,150 215,118 302,114 L598,110"/>
+	</g>
+	<g id="BUTTON_6">
+		<g transform="matrix(-1 0 0 1 1550 0)">
+			<path id="BUTTON_6Background" fill="#555455" d="M112,260 C128,168 196,106 300,98 L562,94 C592,94 602,110 600,134 L596,180 Z"/>
+			<path id="BUTTON_6Border" fill="none" stroke="#707373" stroke-width="2.5" stroke-linejoin="round" d="M112,260 C128,168 196,106 300,98 L562,94 C592,94 602,110 600,134 L596,180"/>
+			<path id="BUTTON_6Ridge" fill="none" stroke="#2B2A2B" stroke-width="2.5" stroke-linecap="round" d="M136,205 C160,150 215,118 302,114 L598,110"/>
+		</g>
+	</g>
+</g>
+<path id="Underside" fill="#3F4144" stroke="#707373" stroke-width="2.5" stroke-linejoin="round" transform="translate(0,24)" d="M775,128 C560,126 370,124 260,138 C150,152 88,225 80,330 C72,470 60,640 70,780 C80,920 160,990 255,985 C350,980 405,935 440,875 C480,812 540,792 620,792 L930,792 C1010,792 1070,812 1110,875 C1145,935 1200,980 1295,985 C1390,990 1470,920 1480,780 C1490,640 1478,470 1470,330 C1462,225 1400,152 1290,138 C1180,124 990,126 775,128 Z"/>
+<g id="GripButtons">
+	<g id="BUTTON_16">
+		<g transform="translate(515,820) rotate(-22)">
+			<rect id="BUTTON_16Background" x="-50" y="-16" width="100" height="32" rx="16" fill="#555455"/>
+			<rect id="BUTTON_16Border" x="-50" y="-16" width="100" height="32" rx="16" fill="none" stroke="#707373" stroke-width="2.5"/>
+		</g>
+	</g>
+	<g id="BUTTON_14">
+		<g transform="translate(412,930) rotate(-55)">
+			<rect id="BUTTON_14Background" x="-50" y="-16" width="100" height="32" rx="16" fill="#555455"/>
+			<rect id="BUTTON_14Border" x="-50" y="-16" width="100" height="32" rx="16" fill="none" stroke="#707373" stroke-width="2.5"/>
+		</g>
+	</g>
+	<g id="BUTTON_17">
+		<g transform="translate(1035,820) rotate(22)">
+			<rect id="BUTTON_17Background" x="-50" y="-16" width="100" height="32" rx="16" fill="#555455"/>
+			<rect id="BUTTON_17Border" x="-50" y="-16" width="100" height="32" rx="16" fill="none" stroke="#707373" stroke-width="2.5"/>
+		</g>
+	</g>
+	<g id="BUTTON_15">
+		<g transform="translate(1138,930) rotate(55)">
+			<rect id="BUTTON_15Background" x="-50" y="-16" width="100" height="32" rx="16" fill="#555455"/>
+			<rect id="BUTTON_15Border" x="-50" y="-16" width="100" height="32" rx="16" fill="none" stroke="#707373" stroke-width="2.5"/>
+		</g>
+	</g>
+</g>
+<g id="Case">
+	<path id="Body" fill="#232427" stroke="#707373" stroke-width="3" stroke-linejoin="round" d="M775,128 C560,126 370,124 260,138 C150,152 88,225 80,330 C72,470 60,640 70,780 C80,920 160,990 255,985 C350,980 405,935 440,875 C480,812 540,792 620,792 L930,792 C1010,792 1070,812 1110,875 C1145,935 1200,980 1295,985 C1390,990 1470,920 1480,780 C1490,640 1478,470 1470,330 C1462,225 1400,152 1290,138 C1180,124 990,126 775,128 Z"/>
+	<circle id="StatusLed" cx="775" cy="186" r="5" fill="#1C1917" stroke="#707373" stroke-width="1.5"/>
+</g>
+<g id="TRACKPAD_LEFT">
+	<rect id="TRACKPAD_LEFTSocket" x="334" y="447" width="326" height="326" rx="52" fill="#1C1917"/>
+	<rect id="TRACKPAD_LEFTBackground" x="342" y="459" width="310" height="306" rx="46" fill="#2C2D30"/>
+	<rect id="TRACKPAD_LEFTFace" x="356" y="475" width="282" height="276" rx="38" fill="none" stroke="#3A3B3E" stroke-width="2"/>
+	<rect id="TRACKPAD_LEFTBorder" x="334" y="447" width="326" height="326" rx="52" fill="none" stroke="#707373" stroke-width="2.5"/>
+</g>
+<g id="TRACKPAD_RIGHT">
+	<rect id="TRACKPAD_RIGHTSocket" x="890" y="447" width="326" height="326" rx="52" fill="#1C1917"/>
+	<rect id="TRACKPAD_RIGHTBackground" x="898" y="459" width="310" height="306" rx="46" fill="#2C2D30"/>
+	<rect id="TRACKPAD_RIGHTFace" x="912" y="475" width="282" height="276" rx="38" fill="none" stroke="#3A3B3E" stroke-width="2"/>
+	<rect id="TRACKPAD_RIGHTBorder" x="890" y="447" width="326" height="326" rx="52" fill="none" stroke="#707373" stroke-width="2.5"/>
+</g>
+<g id="BUTTON_13" transform="translate(775,610)">
+	<rect id="BUTTON_13Socket" x="-51" y="-23" width="102" height="46" rx="23" fill="#1C1917" stroke="#707373" stroke-width="2"/>
+	<g id="BUTTON_13Rest">
+		<rect id="BUTTON_13BackgroundRest" x="-46" y="-18" width="92" height="36" rx="18" fill="#555455"/>
+		<rect id="BUTTON_13BorderRest" x="-40" y="-11" width="80" height="27" rx="13.5" fill="none" stroke="#2B2A2B" stroke-width="2.5"/>
+		<path id="BUTTON_13IconRest" fill="#E6E6E6" d="M-24,3 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z M-5,3 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z M14,3 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z"/>
+	</g>
+	<g id="BUTTON_13Pressed" transform="translate(0,3)">
+		<rect id="BUTTON_13BackgroundPressed" x="-46" y="-18" width="92" height="34" rx="17" fill="#555455"/>
+		<rect id="BUTTON_13BorderPressed" x="-40" y="-13" width="80" height="24" rx="12" fill="none" stroke="#2B2A2B" stroke-width="2.5"/>
+		<path id="BUTTON_13IconPressed" fill="#E6E6E6" d="M-24,-1 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z M-5,-1 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z M14,-1 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z"/>
+	</g>
+</g>
+<g id="Dpad" transform="translate(310,300)">
+	<path id="DpadSocket" fill="#1C1917" stroke="#707373" stroke-width="2.5" stroke-linejoin="round" d="M-38,-92 Q-38,-102 -28,-102 L28,-102 Q38,-102 38,-92 L38,-38 L92,-38 Q102,-38 102,-28 L102,28 Q102,38 92,38 L38,38 L38,92 Q38,102 28,102 L-28,102 Q-38,102 -38,92 L-38,38 L-92,38 Q-102,38 -102,28 L-102,-28 Q-102,-38 -92,-38 L-38,-38 Z"/>
+	<rect id="DpadCentre" x="-32" y="-32" width="64" height="64" fill="#555455"/>
+	<g id="BUTTON_DPAD_UP">
+		<path id="BUTTON_DPAD_UPBackground" fill="#555455" d="M-32,-30 L-32,-86 Q-32,-96 -22,-96 L22,-96 Q32,-96 32,-86 L32,-30 Z"/>
+		<path id="BUTTON_DPAD_UPBorder" fill="none" stroke="#2B2A2B" stroke-width="2.5" stroke-linejoin="round" d="M-24,-36 L-24,-80 Q-24,-86 -18,-86 L18,-86 Q24,-86 24,-80 L24,-36 Z"/>
+	</g>
+	<g id="BUTTON_DPAD_DOWN">
+		<path id="BUTTON_DPAD_DOWNBackground" fill="#555455" d="M-32,30 L-32,86 Q-32,96 -22,96 L22,96 Q32,96 32,86 L32,30 Z"/>
+		<path id="BUTTON_DPAD_DOWNBorder" fill="none" stroke="#2B2A2B" stroke-width="2.5" stroke-linejoin="round" d="M-24,40 L-24,84 Q-24,90 -18,90 L18,90 Q24,90 24,84 L24,40 Z"/>
+	</g>
+	<g id="BUTTON_DPAD_LEFT">
+		<path id="BUTTON_DPAD_LEFTBackground" fill="#555455" d="M-30,-32 L-86,-32 Q-96,-32 -96,-22 L-96,22 Q-96,32 -86,32 L-30,32 Z"/>
+		<path id="BUTTON_DPAD_LEFTBorder" fill="none" stroke="#2B2A2B" stroke-width="2.5" stroke-linejoin="round" d="M-38,-20 L-82,-20 Q-88,-20 -88,-14 L-88,22 Q-88,28 -82,28 L-38,28 Z"/>
+	</g>
+	<g id="BUTTON_DPAD_RIGHT">
+		<path id="BUTTON_DPAD_RIGHTBackground" fill="#555455" d="M30,-32 L86,-32 Q96,-32 96,-22 L96,22 Q96,32 86,32 L30,32 Z"/>
+		<path id="BUTTON_DPAD_RIGHTBorder" fill="none" stroke="#2B2A2B" stroke-width="2.5" stroke-linejoin="round" d="M38,-20 L82,-20 Q88,-20 88,-14 L88,22 Q88,28 82,28 L38,28 Z"/>
+	</g>
+	<circle id="DpadDimple" cy="2" r="13" fill="none" stroke="#2B2A2B" stroke-width="2.5"/>
+</g>
+<g id="BUTTON_7" transform="translate(470,185)">
+	<rect id="BUTTON_7Socket" x="-41" y="-20" width="82" height="40" rx="20" fill="#1C1917" stroke="#707373" stroke-width="2"/>
+	<g id="BUTTON_7Rest">
+		<rect id="BUTTON_7BackgroundRest" x="-36" y="-15" width="72" height="30" rx="15" fill="#555455"/>
+		<rect id="BUTTON_7BorderRest" x="-31" y="-9" width="62" height="22" rx="11" fill="none" stroke="#2B2A2B" stroke-width="2"/>
+		<path id="BUTTON_7IconRest" fill="none" stroke="#E6E6E6" stroke-width="2.5" stroke-linejoin="round" d="M-10,-6 L4,-6 L4,2 M-10,-6 L-10,4 L-5,4 M-5,0 L10,0 L10,9 L-5,9 Z"/>
+	</g>
+	<g id="BUTTON_7Pressed" transform="translate(0,3)">
+		<rect id="BUTTON_7BackgroundPressed" x="-36" y="-15" width="72" height="28" rx="14" fill="#555455"/>
+		<rect id="BUTTON_7BorderPressed" x="-31" y="-11" width="62" height="20" rx="10" fill="none" stroke="#2B2A2B" stroke-width="2"/>
+		<path id="BUTTON_7IconPressed" fill="none" stroke="#E6E6E6" stroke-width="2.5" stroke-linejoin="round" d="M-10,-8 L4,-8 L4,0 M-10,-8 L-10,2 L-5,2 M-5,-2 L10,-2 L10,7 L-5,7 Z"/>
+	</g>
+</g>
+<g id="BUTTON_8" transform="translate(1080,185)">
+	<rect id="BUTTON_8Socket" x="-41" y="-20" width="82" height="40" rx="20" fill="#1C1917" stroke="#707373" stroke-width="2"/>
+	<g id="BUTTON_8Rest">
+		<rect id="BUTTON_8BackgroundRest" x="-36" y="-15" width="72" height="30" rx="15" fill="#555455"/>
+		<rect id="BUTTON_8BorderRest" x="-31" y="-9" width="62" height="22" rx="11" fill="none" stroke="#2B2A2B" stroke-width="2"/>
+		<path id="BUTTON_8IconRest" fill="none" stroke="#E6E6E6" stroke-width="2.5" stroke-linecap="round" d="M-10,-4 L10,-4 M-10,2 L10,2 M-10,8 L10,8"/>
+	</g>
+	<g id="BUTTON_8Pressed" transform="translate(0,3)">
+		<rect id="BUTTON_8BackgroundPressed" x="-36" y="-15" width="72" height="28" rx="14" fill="#555455"/>
+		<rect id="BUTTON_8BorderPressed" x="-31" y="-11" width="62" height="20" rx="10" fill="none" stroke="#2B2A2B" stroke-width="2"/>
+		<path id="BUTTON_8IconPressed" fill="none" stroke="#E6E6E6" stroke-width="2.5" stroke-linecap="round" d="M-10,-6 L10,-6 M-10,0 L10,0 M-10,6 L10,6"/>
+	</g>
+</g>
+<g id="BUTTON_11" transform="translate(775,292)">
+	<circle id="BUTTON_11Socket" r="52" fill="#1C1917" stroke="#707373" stroke-width="2"/>
+	<g id="BUTTON_11Rest">
+		<circle id="BUTTON_11BackgroundRest" r="46" fill="#555455"/>
+		<circle id="BUTTON_11BorderRest" cy="4" r="40" fill="none" stroke="#2B2A2B" stroke-width="2.5"/>
+		<g transform="translate(0,4)">
+			<circle id="BUTTON_11IconRest" r="25" fill="#E6E6E6"/>
+			<path id="BUTTON_11IconRestRod" fill="none" stroke="#555455" stroke-width="8" stroke-linecap="round" d="M-13,12 L7,-7"/>
+			<circle id="BUTTON_11IconRestHub" cx="-13" cy="12" r="7" fill="#555455"/>
+			<circle id="BUTTON_11IconRestWheel" cx="8" cy="-8" r="10" fill="#E6E6E6" stroke="#555455" stroke-width="6"/>
+		</g>
+	</g>
+	<g id="BUTTON_11Pressed" transform="translate(0,3)">
+		<circle id="BUTTON_11BackgroundPressed" r="45" fill="#555455"/>
+		<circle id="BUTTON_11BorderPressed" r="40" fill="none" stroke="#2B2A2B" stroke-width="2.5"/>
+		<circle id="BUTTON_11IconPressed" r="25" fill="#E6E6E6"/>
+		<path id="BUTTON_11IconPressedRod" fill="none" stroke="#555455" stroke-width="8" stroke-linecap="round" d="M-13,12 L7,-7"/>
+		<circle id="BUTTON_11IconPressedHub" cx="-13" cy="12" r="7" fill="#555455"/>
+		<circle id="BUTTON_11IconPressedWheel" cx="8" cy="-8" r="10" fill="#E6E6E6" stroke="#555455" stroke-width="6"/>
+	</g>
+</g>
+<g id="StickWells">
+	<circle id="LeftCollar" cx="560" cy="320" r="118" fill="#2C2D30" stroke="#3F4144" stroke-width="2.5"/>
+	<circle id="LeftWell" cx="560" cy="320" r="100" fill="#1C1917" stroke="#707373" stroke-width="2.5"/>
+	<circle id="RightCollar" cx="990" cy="320" r="118" fill="#2C2D30" stroke="#3F4144" stroke-width="2.5"/>
+	<circle id="RightWell" cx="990" cy="320" r="100" fill="#1C1917" stroke="#707373" stroke-width="2.5"/>
+</g>
+<g id="BUTTON_9">
+	<circle id="BUTTON_9Background" cx="560" cy="318" r="80" fill="#555455"/>
+	<circle id="BUTTON_9Border" cx="560" cy="318" r="80" fill="none" stroke="#2B2A2B" stroke-width="2.5"/>
+	<circle id="BUTTON_9Rim" cx="560" cy="310" r="70" fill="none" stroke="#2B2A2B" stroke-width="2.5"/>
+	<circle id="BUTTON_9Dish" cx="560" cy="306" r="52" fill="#4A494A" stroke="#2B2A2B" stroke-width="2.5"/>
+</g>
+<g id="BUTTON_10">
+	<circle id="BUTTON_10Background" cx="990" cy="318" r="80" fill="#555455"/>
+	<circle id="BUTTON_10Border" cx="990" cy="318" r="80" fill="none" stroke="#2B2A2B" stroke-width="2.5"/>
+	<circle id="BUTTON_10Rim" cx="990" cy="310" r="70" fill="none" stroke="#2B2A2B" stroke-width="2.5"/>
+	<circle id="BUTTON_10Dish" cx="990" cy="306" r="52" fill="#4A494A" stroke="#2B2A2B" stroke-width="2.5"/>
+</g>
+<g id="FaceButtons">
+	<g id="BUTTON_4" transform="translate(1240,226)">
+		<circle id="BUTTON_4Socket" r="42" fill="#1C1917"/>
+		<g id="BUTTON_4Rest">
+			<circle id="BUTTON_4BackgroundRest" r="36" fill="#555455"/>
+			<circle id="BUTTON_4BorderRest" cy="4" r="30" fill="none" stroke="#2B2A2B" stroke-width="2.5"/>
+			<path id="BUTTON_4IconRest" fill="none" stroke="#E6E6E6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M-11,-10 L0,4 M11,-10 L0,4 L0,19"/>
+		</g>
+		<g id="BUTTON_4Pressed" transform="translate(0,3)">
+			<circle id="BUTTON_4BackgroundPressed" r="35" fill="#555455"/>
+			<circle id="BUTTON_4BorderPressed" r="30" fill="none" stroke="#2B2A2B" stroke-width="2.5"/>
+			<path id="BUTTON_4IconPressed" fill="none" stroke="#E6E6E6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M-11,-14 L0,0 M11,-14 L0,0 L0,15"/>
+		</g>
+	</g>
+	<g id="BUTTON_3" transform="translate(1166,300)">
+		<circle id="BUTTON_3Socket" r="42" fill="#1C1917"/>
+		<g id="BUTTON_3Rest">
+			<circle id="BUTTON_3BackgroundRest" r="36" fill="#555455"/>
+			<circle id="BUTTON_3BorderRest" cy="4" r="30" fill="none" stroke="#2B2A2B" stroke-width="2.5"/>
+			<path id="BUTTON_3IconRest" fill="none" stroke="#E6E6E6" stroke-width="5" stroke-linecap="round" d="M-11,-10 L11,18 M11,-10 L-11,18"/>
+		</g>
+		<g id="BUTTON_3Pressed" transform="translate(0,3)">
+			<circle id="BUTTON_3BackgroundPressed" r="35" fill="#555455"/>
+			<circle id="BUTTON_3BorderPressed" r="30" fill="none" stroke="#2B2A2B" stroke-width="2.5"/>
+			<path id="BUTTON_3IconPressed" fill="none" stroke="#E6E6E6" stroke-width="5" stroke-linecap="round" d="M-11,-14 L11,14 M11,-14 L-11,14"/>
+		</g>
+	</g>
+	<g id="BUTTON_2" transform="translate(1314,300)">
+		<circle id="BUTTON_2Socket" r="42" fill="#1C1917"/>
+		<g id="BUTTON_2Rest">
+			<circle id="BUTTON_2BackgroundRest" r="36" fill="#555455"/>
+			<circle id="BUTTON_2BorderRest" cy="4" r="30" fill="none" stroke="#2B2A2B" stroke-width="2.5"/>
+			<path id="BUTTON_2IconRest" fill="none" stroke="#E6E6E6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M-9,4 L-9,-10 L2,-10 C13,-10 13,4 2,4 Z M-9,4 L-9,18 L3,18 C15,18 15,4 3,4"/>
+		</g>
+		<g id="BUTTON_2Pressed" transform="translate(0,3)">
+			<circle id="BUTTON_2BackgroundPressed" r="35" fill="#555455"/>
+			<circle id="BUTTON_2BorderPressed" r="30" fill="none" stroke="#2B2A2B" stroke-width="2.5"/>
+			<path id="BUTTON_2IconPressed" fill="none" stroke="#E6E6E6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M-9,0 L-9,-14 L2,-14 C13,-14 13,0 2,0 Z M-9,0 L-9,14 L3,14 C15,14 15,0 3,0"/>
+		</g>
+	</g>
+	<g id="BUTTON_1" transform="translate(1240,374)">
+		<circle id="BUTTON_1Socket" r="42" fill="#1C1917"/>
+		<g id="BUTTON_1Rest">
+			<circle id="BUTTON_1BackgroundRest" r="36" fill="#555455"/>
+			<circle id="BUTTON_1BorderRest" cy="4" r="30" fill="none" stroke="#2B2A2B" stroke-width="2.5"/>
+			<path id="BUTTON_1IconRest" fill="none" stroke="#E6E6E6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M-12,18 L0,-11 L12,18 M-7,9 L7,9"/>
+		</g>
+		<g id="BUTTON_1Pressed" transform="translate(0,3)">
+			<circle id="BUTTON_1BackgroundPressed" r="35" fill="#555455"/>
+			<circle id="BUTTON_1BorderPressed" r="30" fill="none" stroke="#2B2A2B" stroke-width="2.5"/>
+			<path id="BUTTON_1IconPressed" fill="none" stroke="#E6E6E6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M-12,14 L0,-15 L12,14 M-7,5 L7,5"/>
+		</g>
+	</g>
+</g>
+</svg>

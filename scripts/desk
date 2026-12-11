@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Build, test and run omnipad on the Windows desktop over SSH: the VPS <-> Windows feedback loop.
+#
+#   scripts/desk <slot> sync                 copy the working tree to C:\Users\eternal\dev\omnipad-<slot>
+#   scripts/desk <slot> cargo <args...>      sync, then `cargo <args>` there (output streams back)
+#   scripts/desk <slot> run <exe> [args...]  run target\<exe> (e.g. debug\examples\probe.exe) there
+#   scripts/desk <slot> allow <exe>          add target\<exe> to HidHide's allow-list so it can see
+#                                            hidden physical pads (HidHide cloaks the DualSense)
+#   scripts/desk <slot> ps '<powershell>'    run PowerShell in the slot directory
+#   scripts/desk <slot> fetch <remote-rel> <local-path>   copy a file back from the slot
+#
+# Each slot is its own Windows checkout and target dir, so parallel agents never share a cargo
+# lock or overwrite each other's running .exe. One command per slot runs at a time (flock below,
+# bounded wait); different slots run in parallel. Every command has a hard timeout so nothing
+# waits forever.
+set -euo pipefail
+
+HOST=${DESK_HOST:-desktop}
+TIMEOUT=${DESK_TIMEOUT:-1500}
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+WIN_BASE='C:\Users\eternal\dev'
+CARGO_BIN='C:\Users\eternal\scoop\persist\rustup\.cargo\bin'
+CMAKE_BIN='C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin'
+HIDHIDE='C:\Program Files\Nefarius Software Solutions\HidHide\x64\HidHideCLI.exe'
+
+usage() { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+[ $# -ge 2 ] || usage
+slot=$1; cmd=$2; shift 2
+[[ $slot =~ ^[a-z0-9-]+$ ]] || { echo "slot must be [a-z0-9-]+" >&2; exit 2; }
+dir="$WIN_BASE\\omnipad-$slot"
+
+exec 9>"/tmp/omnipad-desk-$slot.lock"
+flock -w 1200 9 || { echo "desk: slot '$slot' busy for 20 min; use another slot" >&2; exit 75; }
+
+ssh_ps() {
+  # -T: no tty. LogLevel=ERROR hides the client's post-quantum banner.
+  timeout "$TIMEOUT" ssh -T -o BatchMode=yes -o LogLevel=ERROR -o ServerAliveInterval=30 "$HOST" "$1"
+}
+
+prelude="\$ErrorActionPreference='Stop'; Remove-Item Env:CARGO_TARGET_DIR -ErrorAction SilentlyContinue; \$env:PATH='$CARGO_BIN;$CMAKE_BIN;'+\$env:PATH; \$env:CARGO_TERM_COLOR='never'; New-Item -ItemType Directory -Force '$dir' | Out-Null; Set-Location '$dir';"
+
+sync() {
+  local tar="/tmp/omnipad-desk-$slot.tar"
+  (cd "$ROOT" && git ls-files -co --exclude-standard -z | tar --null -T - -cf "$tar")
+  timeout 300 scp -q -o BatchMode=yes -o LogLevel=ERROR "$tar" "$HOST:omnipad-$slot.tar"
+  rm -f "$tar"
+  # Replace the sources, keep target\ (incremental builds) and .cargo\.
+  ssh_ps "$prelude Get-ChildItem -Force | Where-Object { \$_.Name -notin @('target') } | Remove-Item -Recurse -Force; tar -xf \"\$HOME\\omnipad-$slot.tar\"; Remove-Item \"\$HOME\\omnipad-$slot.tar\""
+}
+
+winargs() { local out=""; for a in "$@"; do out+=" \"${a//\"/\\\"}\""; done; printf '%s' "$out"; }
+
+case $cmd in
+  sync) sync ;;
+  cargo)
+    sync
+    ssh_ps "$prelude cmd /c \"cargo$(winargs "$@" | sed 's/"/""/g') 2>&1\"; exit \$LASTEXITCODE" ;;
+  run)
+    exe=$1; shift
+    ssh_ps "$prelude cmd /c \"target\\$exe$(winargs "$@" | sed 's/"/""/g') 2>&1\"; exit \$LASTEXITCODE" ;;
+  allow)
+    ssh_ps "$prelude & '$HIDHIDE' --app-reg \"$dir\\target\\$1\"; & '$HIDHIDE' --app-list | Select-String 'omnipad'" ;;
+  ps) ssh_ps "$prelude $1" ;;
+  fetch) timeout 300 scp -q -o BatchMode=yes -o LogLevel=ERROR "$HOST:dev/omnipad-$slot/${1//\\//}" "$2" ;;
+  *) usage ;;
+esac

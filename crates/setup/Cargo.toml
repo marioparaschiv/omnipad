@@ -1,0 +1,15 @@
+[package]
+name = "omnipad-setup"
+description = "One-click setup: the virtual pad driver, HidHide and its configuration, run elevated."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+omnipad-model = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true }
+
+[lints]
+workspace = true

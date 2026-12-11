@@ -1,0 +1,12 @@
+[package]
+name = "omnipad-model"
+description = "Shared plain-data vocabulary: pads, states, outputs, profiles, service snapshots."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+
+[lints]
+workspace = true

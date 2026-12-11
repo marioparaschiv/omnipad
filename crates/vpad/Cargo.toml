@@ -1,0 +1,15 @@
+[package]
+name = "omnipad-vpad"
+description = "Virtual controllers through libvirtualgamepad's VHF driver (protocol 2)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+omnipad-model = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true }
+
+[lints]
+workspace = true

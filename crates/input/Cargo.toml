@@ -1,0 +1,16 @@
+[package]
+name = "omnipad-input"
+description = "Physical controllers through SDL3: hotplug, normalized state, rumble/LEDs/trigger effects."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+omnipad-model = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+sdl3 = { workspace = true }
+windows-sys = { workspace = true }
+
+[lints]
+workspace = true
