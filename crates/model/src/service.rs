@@ -11,7 +11,10 @@ pub enum DriverStatus {
     Unknown,
     /// libvirtualgamepad's control device is absent.
     NotInstalled,
-    Ready { max_slots: u32, kinds: Vec<VirtualKind> },
+    Ready {
+        max_slots: u32,
+        kinds: Vec<VirtualKind>,
+    },
     /// Present but unusable (wrong protocol, access denied, ...).
     Error(String),
 }
@@ -66,7 +69,8 @@ pub struct Snapshot {
     /// Why physical input is unavailable, if it is.
     pub input_error: Option<String>,
     pub pads: Vec<PadView>,
-    pub profiles: Vec<String>,
+    /// Every saved profile, whole, so the UI can edit them.
+    pub profiles: Vec<Profile>,
     /// Input frames processed per second, for the status bar.
     pub rate_hz: u32,
 }
@@ -74,7 +78,10 @@ pub struct Snapshot {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Command {
     /// Use profile `name` for `pad`.
-    UseProfile { pad: PadId, name: String },
+    UseProfile {
+        pad: PadId,
+        name: String,
+    },
     /// Create or replace a profile.
     SaveProfile(Profile),
     DeleteProfile(String),

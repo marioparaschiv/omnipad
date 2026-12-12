@@ -111,15 +111,33 @@ fn layout(family: Family) -> Layout {
 
 /// What a model of `family` holding `st` says to assistive tech.
 pub(crate) fn describe(family: Family, st: &PadState) -> String {
-    let held: Vec<&str> = (0..b::COUNT).filter(|&i| st.pressed(i)).map(|i| part_name(family, Part::Button(i))).collect();
-    if held.is_empty() { format!("{} controller, nothing held", family.name()) } else { format!("{} controller, holding {}", family.name(), held.join(", ")) }
+    let held: Vec<&str> = (0..b::COUNT)
+        .filter(|&i| st.pressed(i))
+        .map(|i| part_name(family, Part::Button(i)))
+        .collect();
+    if held.is_empty() {
+        format!("{} controller, nothing held", family.name())
+    } else {
+        format!("{} controller, holding {}", family.name(), held.join(", "))
+    }
 }
 
 /// The touchpad's accessible element at `[x, y, w, h]`: drawn in the body, named here.
 pub(crate) fn touchpad_el(st: &PadState, [x, y, w, h]: [f32; 4]) -> El {
     let n = st.touch.iter().filter(|f| f.down).count();
-    let clicked = if st.pressed(b::TOUCHPAD) { ", clicked" } else { "" };
-    el().key("touchpad").role("image").label(format!("Touchpad, {n} finger{}{clicked}", if n == 1 { "" } else { "s" })).absolute(x, y).size(w, h)
+    let clicked = if st.pressed(b::TOUCHPAD) {
+        ", clicked"
+    } else {
+        ""
+    };
+    el().key("touchpad")
+        .role("image")
+        .label(format!(
+            "Touchpad, {n} finger{}{clicked}",
+            if n == 1 { "" } else { "s" }
+        ))
+        .absolute(x, y)
+        .size(w, h)
 }
 
 pub struct PadModel {
@@ -134,7 +152,14 @@ pub struct PadModel {
 impl PadModel {
     /// `state` is what to show held and moved (usually what games get).
     pub fn new(family: impl Into<Family>, state: &PadState) -> PadModel {
-        PadModel { family: family.into(), state: *state, width: 400.0, touchpad: false, paddles: false, lightbar: None }
+        PadModel {
+            family: family.into(),
+            state: *state,
+            width: 400.0,
+            touchpad: false,
+            paddles: false,
+            lightbar: None,
+        }
     }
 
     /// Width in points; the height follows the grid.
@@ -174,15 +199,37 @@ impl PadModel {
         // A glyph centred on body-grid point `p` (negative y is above the body).
         let at = |p: [f32; 2], glyph: El| {
             let bx = 14.0 * u;
-            row().absolute(p[0] * u - bx / 2.0, (p[1] + TOP) * u - bx / 2.0).size(bx, bx).center().child(glyph)
+            row()
+                .absolute(p[0] * u - bx / 2.0, (p[1] + TOP) * u - bx / 2.0)
+                .size(bx, bx)
+                .center()
+                .child(glyph)
         };
-        let g = |i: u32, size: f32| ButtonGlyph::new(self.family, i).pressed(st.pressed(i)).size(size).build(t);
+        let g = |i: u32, size: f32| {
+            ButtonGlyph::new(self.family, i)
+                .pressed(st.pressed(i))
+                .size(size)
+                .build(t)
+        };
         let mut parts = Vec::new();
         let fd = l.face_d;
-        for (i, o) in [(b::SOUTH, [0.0, fd]), (b::EAST, [fd, 0.0]), (b::WEST, [-fd, 0.0]), (b::NORTH, [0.0, -fd])] {
-            parts.push(at([l.face[0] + o[0], l.face[1] + o[1]], g(i, fd * u * 1.12)));
+        for (i, o) in [
+            (b::SOUTH, [0.0, fd]),
+            (b::EAST, [fd, 0.0]),
+            (b::WEST, [-fd, 0.0]),
+            (b::NORTH, [0.0, -fd]),
+        ] {
+            parts.push(at(
+                [l.face[0] + o[0], l.face[1] + o[1]],
+                g(i, fd * u * 1.12),
+            ));
         }
-        let trig = |right: bool, v: f32| ButtonGlyph::trigger(self.family, right).value(v).size(5.6 * u).build(t);
+        let trig = |right: bool, v: f32| {
+            ButtonGlyph::trigger(self.family, right)
+                .value(v)
+                .size(5.6 * u)
+                .build(t)
+        };
         parts.push(at([11.5, -1.6], trig(false, st.left_trigger)));
         parts.push(at([52.5, -1.6], trig(true, st.right_trigger)));
         parts.push(at([12.0, 4.4], g(b::LEFT_SHOULDER, 5.4 * u)));
@@ -194,7 +241,12 @@ impl PadModel {
             parts.push(at(m, g(b::MISC1, 3.0 * u)));
         }
         if self.paddles {
-            let paddle = |i: u32| ButtonGlyph::new(self.family, i).pressed(st.pressed(i)).size(3.6 * u).build(t);
+            let paddle = |i: u32| {
+                ButtonGlyph::new(self.family, i)
+                    .pressed(st.pressed(i))
+                    .size(3.6 * u)
+                    .build(t)
+            };
             parts.push(at([9.0, 31.0], paddle(b::LEFT_PADDLE1)));
             parts.push(at([55.0, 31.0], paddle(b::RIGHT_PADDLE1)));
             parts.push(at([12.0, 35.6], paddle(b::LEFT_PADDLE2)));
@@ -203,14 +255,21 @@ impl PadModel {
 
         // The touchpad is drawn in the body; this names it for assistive tech and tests.
         let touch = match (self.touchpad, l.touchpad) {
-            (true, Some([x, y, w, h])) => Some(touchpad_el(st, [x * u, (y + TOP) * u, w * u, h * u])),
+            (true, Some([x, y, w, h])) => {
+                Some(touchpad_el(st, [x * u, (y + TOP) * u, w * u, h * u]))
+            }
             _ => None,
         };
         el().key("pad-model")
             .role("image")
             .label(describe(self.family, st))
             .size(self.width, self.height())
-            .child(canvas(body.view_box(GW, GH)).absolute(0.0, TOP * u).size(self.width, GH * u).a11y_hidden())
+            .child(
+                canvas(body.view_box(GW, GH))
+                    .absolute(0.0, TOP * u)
+                    .size(self.width, GH * u)
+                    .a11y_hidden(),
+            )
             .children(parts.into_iter().map(|p| p.a11y_hidden()))
             .children(touch)
     }
@@ -221,7 +280,12 @@ impl PadModel {
         let st = &self.state;
         let path = body_path(self.family);
         let line = (u * 0.2).clamp(1.0, 1.6);
-        let mut s = Shape::new().fill_path(&path, c.surface).stroke_path(&path, line, rune::LineCap::Round, c.line);
+        let mut s = Shape::new().fill_path(&path, c.surface).stroke_path(
+            &path,
+            line,
+            rune::LineCap::Round,
+            c.line,
+        );
 
         if let Some(pads) = l.trackpads {
             for p in pads {
@@ -230,19 +294,35 @@ impl PadModel {
         }
         if let (true, Some([x, y, w, h])) = (self.touchpad, l.touchpad) {
             let clicked = st.pressed(b::TOUCHPAD);
-            s = s.rounded_rect_corners([x, y, w, h], [0.6, 0.6, 2.4, 2.4], if clicked { c.accent_subtle } else { c.well });
+            s = s.rounded_rect_corners(
+                [x, y, w, h],
+                [0.6, 0.6, 2.4, 2.4],
+                if clicked { c.accent_subtle } else { c.well },
+            );
             for f in st.touch.iter().filter(|f| f.down) {
-                s = disc(s, [x + 0.9 + f.x.clamp(0.0, 1.0) * (w - 1.8), y + 0.9 + f.y.clamp(0.0, 1.0) * (h - 1.8)], 0.85, c.accent);
+                s = disc(
+                    s,
+                    [
+                        x + 0.9 + f.x.clamp(0.0, 1.0) * (w - 1.8),
+                        y + 0.9 + f.y.clamp(0.0, 1.0) * (h - 1.8),
+                    ],
+                    0.85,
+                    c.accent,
+                );
             }
             if let Some(bar) = self.lightbar {
-                s = s.rounded_rect([x - 1.5, y + 0.6, 0.7, h - 1.6], 0.35, bar).rounded_rect([x + w + 0.8, y + 0.6, 0.7, h - 1.6], 0.35, bar);
+                s = s
+                    .rounded_rect([x - 1.5, y + 0.6, 0.7, h - 1.6], 0.35, bar)
+                    .rounded_rect([x + w + 0.8, y + 0.6, 0.7, h - 1.6], 0.35, bar);
             }
         }
 
         // D-pad: a cross whose held arms light.
         let [dx, dy] = l.dpad;
         let (r, a) = (l.dpad_r * 1.2, l.dpad_r * 0.8);
-        s = s.rounded_rect([dx - r, dy - a / 2.0, r * 2.0, a], a * 0.25, c.control).rounded_rect([dx - a / 2.0, dy - r, a, r * 2.0], a * 0.25, c.control);
+        s = s
+            .rounded_rect([dx - r, dy - a / 2.0, r * 2.0, a], a * 0.25, c.control)
+            .rounded_rect([dx - a / 2.0, dy - r, a, r * 2.0], a * 0.25, c.control);
         for (i, rect) in [
             (b::DPAD_UP, [dx - a / 2.0, dy - r, a, r - a / 2.0]),
             (b::DPAD_DOWN, [dx - a / 2.0, dy + a / 2.0, a, r - a / 2.0]),
@@ -259,15 +339,36 @@ impl PadModel {
         }
 
         // Sticks: a socket, and a cap pushed by the deflection, lit when clicked.
-        let sticks = [(st.left_stick, b::LEFT_STICK), (st.right_stick, b::RIGHT_STICK)];
+        let sticks = [
+            (st.left_stick, b::LEFT_STICK),
+            (st.right_stick, b::RIGHT_STICK),
+        ];
         for (centre, (v, click)) in l.sticks.iter().zip(sticks) {
             let Some(p) = *centre else { continue };
             let sr = l.stick_r;
-            let cap = [p[0] + v[0].clamp(-1.0, 1.0) * sr * 0.36, p[1] - v[1].clamp(-1.0, 1.0) * sr * 0.36];
+            let cap = [
+                p[0] + v[0].clamp(-1.0, 1.0) * sr * 0.36,
+                p[1] - v[1].clamp(-1.0, 1.0) * sr * 0.36,
+            ];
             let pressed = st.pressed(click);
             s = disc(s, p, sr, c.well);
-            s = disc(s, cap, sr * 0.64, if pressed { c.accent } else { c.control });
-            s = ring(s, cap, sr * 0.42, line * 0.8, if pressed { c.on_accent.alpha(0.5) } else { c.tick });
+            s = disc(
+                s,
+                cap,
+                sr * 0.64,
+                if pressed { c.accent } else { c.control },
+            );
+            s = ring(
+                s,
+                cap,
+                sr * 0.42,
+                line * 0.8,
+                if pressed {
+                    c.on_accent.alpha(0.5)
+                } else {
+                    c.tick
+                },
+            );
         }
         // The Steam right trackpad stands in for the right stick: a dot where the thumb is.
         if let (Some([_, rp]), None) = (l.trackpads, l.sticks[1]) {

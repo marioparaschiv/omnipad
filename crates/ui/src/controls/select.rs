@@ -27,10 +27,16 @@ pub struct Select {
 
 impl Select {
     /// `options` are `(id, label)` pairs.
-    pub fn new<I: Into<String>, L: Into<String>>(key: impl Into<String>, options: impl IntoIterator<Item = (I, L)>) -> Select {
+    pub fn new<I: Into<String>, L: Into<String>>(
+        key: impl Into<String>,
+        options: impl IntoIterator<Item = (I, L)>,
+    ) -> Select {
         Select {
             key: key.into(),
-            options: options.into_iter().map(|(i, l)| (i.into(), l.into(), None)).collect(),
+            options: options
+                .into_iter()
+                .map(|(i, l)| (i.into(), l.into(), None))
+                .collect(),
             current: None,
             open: false,
             width: 220.0,
@@ -102,7 +108,9 @@ impl Select {
 
     /// An option was chosen (close your open flag here too).
     pub fn on_choose<S: 'static>(mut self, f: impl Fn(&mut S, &str) + Clone + 'static) -> Self {
-        self.choose = Some(Box::new(move |h: headless::Select| h.on_choose(move |s: &mut S, id: &str, _: &mut Tx| f(s, id))));
+        self.choose = Some(Box::new(move |h: headless::Select| {
+            h.on_choose(move |s: &mut S, id: &str, _: &mut Tx| f(s, id))
+        }));
         self
     }
 
@@ -110,11 +118,25 @@ impl Select {
     /// `rune_kit::root(body, layer)`).
     pub fn build(self, t: &Theme, layer: &mut Vec<El>) -> El {
         let c = &t.c;
-        let current_label = self.current.as_deref().and_then(|id| self.options.iter().find(|o| o.0 == id)).map(|o| o.1.clone());
-        let shown = current_label.clone().unwrap_or_else(|| self.placeholder.clone());
-        let ink = if current_label.is_some() { c.text } else { c.text_3 };
+        let current_label = self
+            .current
+            .as_deref()
+            .and_then(|id| self.options.iter().find(|o| o.0 == id))
+            .map(|o| o.1.clone());
+        let shown = current_label
+            .clone()
+            .unwrap_or_else(|| self.placeholder.clone());
+        let ink = if current_label.is_some() {
+            c.text
+        } else {
+            c.text_3
+        };
         let open = self.open && !self.state.disabled();
-        let trigger_state = if open { Interaction::Pressed } else { self.state };
+        let trigger_state = if open {
+            Interaction::Pressed
+        } else {
+            self.state
+        };
         let trigger = row()
             .w(self.width)
             .h(size::MD)
@@ -123,15 +145,36 @@ impl Select {
             .gap(space::S2)
             .center_y()
             .radius(radius::MD - 1.0)
-            .child(txt(shown, BODY_STRONG, ink).grow(1.0).truncate().a11y_hidden())
+            .child(
+                txt(shown, BODY_STRONG, ink)
+                    .grow(1.0)
+                    .truncate()
+                    .a11y_hidden(),
+            )
             .child(icon(Icon::ChevronDown, size::ICON, c.text_2));
-        let trigger = fill_states(trigger, trigger_state, c.control, c.control_hover, c.control_press);
-        let trigger = finish(t, trigger, if open { Interaction::Rest } else { self.state }, 2.0);
+        let trigger = fill_states(
+            trigger,
+            trigger_state,
+            c.control,
+            c.control_hover,
+            c.control_press,
+        );
+        let trigger = finish(
+            t,
+            trigger,
+            if open { Interaction::Rest } else { self.state },
+            2.0,
+        );
 
-        let (row_text, row_detail, row_hover, accent) = (c.text, c.text_3, c.control, c.accent_text);
+        let (row_text, row_detail, row_hover, accent) =
+            (c.text, c.text_3, c.control, c.accent_text);
         let surface = elevate_overlay(
             t,
-            el().w(self.width.max(180.0)).padding(space::S1).radius(radius::LG - 1.0).fill(c.overlay).border(t.hair, c.hairline),
+            el().w(self.width.max(180.0))
+                .padding(space::S1)
+                .radius(radius::LG - 1.0)
+                .fill(c.overlay)
+                .border(t.hair, c.hairline),
         );
         let mut h = headless::Select::new(self.key.clone())
             .options(self.options.iter().map(|(id, l, d)| {
@@ -142,7 +185,11 @@ impl Select {
                 }
             }))
             .current(self.current.as_deref())
-            .label(self.label.clone().unwrap_or_else(|| self.placeholder.clone()))
+            .label(
+                self.label
+                    .clone()
+                    .unwrap_or_else(|| self.placeholder.clone()),
+            )
             .open(open)
             .disabled(self.state.disabled())
             .gap(space::S1)
@@ -163,11 +210,17 @@ impl Select {
                 if o.highlighted {
                     r = r.fill(row_hover);
                 }
-                let mut text_col = rune::col().grow(1.0).child(txt(o.label, BODY, row_text).a11y_hidden());
+                let mut text_col = rune::col()
+                    .grow(1.0)
+                    .child(txt(o.label, BODY, row_text).a11y_hidden());
                 if let Some(d) = o.detail {
                     text_col = text_col.child(txt(d, CAPTION, row_detail).a11y_hidden());
                 }
-                r.child(text_col).child(if o.selected { icon(Icon::Check, size::ICON, accent) } else { el().size(size::ICON, size::ICON) })
+                r.child(text_col).child(if o.selected {
+                    icon(Icon::Check, size::ICON, accent)
+                } else {
+                    el().size(size::ICON, size::ICON)
+                })
             });
         if let Some(f) = self.toggle {
             h = h.on_toggle_handler(f);

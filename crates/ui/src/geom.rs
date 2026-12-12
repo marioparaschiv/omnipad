@@ -14,7 +14,9 @@ pub fn circle_pts(cx: f32, cy: f32, r: f32) -> Vec<[f32; 2]> {
 }
 
 pub fn round() -> StrokeStyle {
-    StrokeStyle::new().with_cap(LineCap::Round).with_join(LineJoin::Round)
+    StrokeStyle::new()
+        .with_cap(LineCap::Round)
+        .with_join(LineJoin::Round)
 }
 
 pub fn disc(s: Shape, c: [f32; 2], r: f32, color: Color) -> Shape {
@@ -25,8 +27,17 @@ pub fn ring(s: Shape, c: [f32; 2], r: f32, width: f32, color: Color) -> Shape {
     s.stroke_styled(circle_pts(c[0], c[1], r), true, width, round(), color)
 }
 
-pub fn dashed_ring(s: Shape, c: [f32; 2], r: f32, width: f32, dash: [f32; 2], color: Color) -> Shape {
-    let style = StrokeStyle::new().with_cap(LineCap::Butt).with_dash_array(dash);
+pub fn dashed_ring(
+    s: Shape,
+    c: [f32; 2],
+    r: f32,
+    width: f32,
+    dash: [f32; 2],
+    color: Color,
+) -> Shape {
+    let style = StrokeStyle::new()
+        .with_cap(LineCap::Butt)
+        .with_dash_array(dash);
     s.stroke_styled(circle_pts(c[0], c[1], r), true, width, style, color)
 }
 

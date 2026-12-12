@@ -22,7 +22,17 @@ pub struct StickPad {
 impl StickPad {
     /// `mapped` is what games see; sticks are -1..1 with +y up.
     pub fn new(mapped: [f32; 2]) -> StickPad {
-        StickPad { key: None, raw: mapped, mapped, deadzone: 0.0, outer: 1.0, trail: Vec::new(), pressed: false, size: 128.0, readout: true }
+        StickPad {
+            key: None,
+            raw: mapped,
+            mapped,
+            deadzone: 0.0,
+            outer: 1.0,
+            trail: Vec::new(),
+            pressed: false,
+            size: 128.0,
+            readout: true,
+        }
     }
 
     pub fn key(mut self, key: impl Into<String>) -> Self {
@@ -77,18 +87,45 @@ impl StickPad {
         let ctr = [r, r];
         let dot_r = (d * 0.045).max(4.5);
         let reach = r - dot_r - 5.0;
-        let at = |v: [f32; 2]| [r + v[0].clamp(-1.0, 1.0) * reach, r - v[1].clamp(-1.0, 1.0) * reach];
+        let at = |v: [f32; 2]| {
+            [
+                r + v[0].clamp(-1.0, 1.0) * reach,
+                r - v[1].clamp(-1.0, 1.0) * reach,
+            ]
+        };
         let hair = t.hair.max(0.75);
 
         let mut s = disc(Shape::new(), ctr, r, c.well);
-        s = ring(s, ctr, r - hair / 2.0, hair, if self.pressed { c.accent_line } else { c.hairline });
+        s = ring(
+            s,
+            ctr,
+            r - hair / 2.0,
+            hair,
+            if self.pressed {
+                c.accent_line
+            } else {
+                c.hairline
+            },
+        );
         // Rim scale: majors on the axes, minors between.
         for k in 0..16 {
             let a = k as f32 * std::f32::consts::TAU / 16.0;
-            let (len, col, w) = if k % 4 == 0 { (6.0, c.tick, 1.25) } else if k % 2 == 0 { (4.0, c.line, 1.0) } else { (2.5, c.line, 1.0) };
+            let (len, col, w) = if k % 4 == 0 {
+                (6.0, c.tick, 1.25)
+            } else if k % 2 == 0 {
+                (4.0, c.line, 1.0)
+            } else {
+                (2.5, c.line, 1.0)
+            };
             let (ca, sa) = (a.cos(), a.sin());
             let r0 = r - 3.0;
-            s = seg(s, [r + ca * r0, r + sa * r0], [r + ca * (r0 - len), r + sa * (r0 - len)], w, col);
+            s = seg(
+                s,
+                [r + ca * r0, r + sa * r0],
+                [r + ca * (r0 - len), r + sa * (r0 - len)],
+                w,
+                col,
+            );
         }
         // Half-deflection ring and centre cross.
         s = dashed_ring(s, ctr, reach * 0.5, hair, [2.0, 4.0], c.line);
@@ -100,13 +137,25 @@ impl StickPad {
             s = disc(s, ctr, dz, c.track.mix(c.well, 0.45));
             s = ring(s, ctr, dz, hair, c.tick);
         }
-        s = seg(seg(s, [r - 4.0, r], [r + 4.0, r], 1.0, c.tick), [r, r - 4.0], [r, r + 4.0], 1.0, c.tick);
+        s = seg(
+            seg(s, [r - 4.0, r], [r + 4.0, r], 1.0, c.tick),
+            [r, r - 4.0],
+            [r, r + 4.0],
+            1.0,
+            c.tick,
+        );
 
         // Trail: oldest faintest.
         let n = self.trail.len();
         for (i, w) in self.trail.windows(2).enumerate() {
             let k = (i + 1) as f32 / n as f32;
-            s = seg(s, at(w[0]), at(w[1]), 1.0 + k * 1.5, c.accent.alpha(0.08 + 0.5 * k * k));
+            s = seg(
+                s,
+                at(w[0]),
+                at(w[1]),
+                1.0 + k * 1.5,
+                c.accent.alpha(0.08 + 0.5 * k * k),
+            );
         }
         let (m, g) = (at(self.mapped), at(self.raw));
         let dist = ((m[0] - g[0]).powi(2) + (m[1] - g[1]).powi(2)).sqrt();
@@ -130,10 +179,22 @@ impl StickPad {
             return field;
         }
         let axis = |name: &str, v: f32| {
-            row().gap(space::S1).items_baseline().child(txt(name, NUM_SM, c.text_3)).child(txt(signed(v, 2), NUM_SM, c.text).w(36.0).align(rune::Align::End))
+            row()
+                .gap(space::S1)
+                .items_baseline()
+                .child(txt(name, NUM_SM, c.text_3))
+                .child(
+                    txt(signed(v, 2), NUM_SM, c.text)
+                        .w(36.0)
+                        .align(rune::Align::End),
+                )
         };
         col().gap(space::S2).items_center().child(field).child(
-            row().gap(space::S3).child(axis("X", self.mapped[0])).child(axis("Y", self.mapped[1])).a11y_hidden(),
+            row()
+                .gap(space::S3)
+                .child(axis("X", self.mapped[0]))
+                .child(axis("Y", self.mapped[1]))
+                .a11y_hidden(),
         )
     }
 }

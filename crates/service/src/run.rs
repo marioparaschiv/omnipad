@@ -7,8 +7,8 @@ use crossbeam_channel::Receiver;
 use omnipad_core::{Mapper, physical_output, store};
 use omnipad_input::{InputEvent, InputHost};
 use omnipad_model::{
-    Command, DriverStatus, HiderStatus, PadId, PadInfo, PadKind, PadOutput, PadState, PadView, Profile, Rumble, Snapshot, VirtualKind,
-    VirtualStatus, VirtualView,
+    Command, DriverStatus, HiderStatus, PadId, PadInfo, PadKind, PadOutput, PadState, PadView,
+    Profile, Rumble, Snapshot, VirtualKind, VirtualStatus, VirtualView,
 };
 use omnipad_vpad::{Driver, VpadError};
 
@@ -66,7 +66,12 @@ struct State {
     rate_since: Instant,
 }
 
-pub(crate) fn run(config: &Config, commands: &Receiver<Command>, shared: &Shared, notify: &dyn Fn()) {
+pub(crate) fn run(
+    config: &Config,
+    commands: &Receiver<Command>,
+    shared: &Shared,
+    notify: &dyn Fn(),
+) {
     let now = Instant::now();
     let (profiles, _errors) = store::load_all(&config.profile_dir);
     let mut st = State {
@@ -104,7 +109,11 @@ pub(crate) fn run(config: &Config, commands: &Receiver<Command>, shared: &Shared
         // 2. Input: the only wait in the loop, bounded by its timeout.
         match input.as_mut() {
             Some(host) => {
-                let timeout = if st.pads.is_empty() { Duration::from_millis(100) } else { Duration::from_millis(2) };
+                let timeout = if st.pads.is_empty() {
+                    Duration::from_millis(100)
+                } else {
+                    Duration::from_millis(2)
+                };
                 for event in host.wait(timeout) {
                     match event {
                         InputEvent::Added(info) => add_pad(&mut st, info),
@@ -135,7 +144,10 @@ pub(crate) fn run(config: &Config, commands: &Receiver<Command>, shared: &Shared
             publish_at = now + PUBLISH_EVERY;
             let mut snap = snapshot(&st, input_error.clone());
             snap.seq = seq;
-            if published.as_ref().is_none_or(|p| !same_ignoring_seq(p, &snap)) {
+            if published
+                .as_ref()
+                .is_none_or(|p| !same_ignoring_seq(p, &snap))
+            {
                 seq += 1;
                 snap.seq = seq;
                 shared.publish(snap.clone());
@@ -156,13 +168,19 @@ fn same_ignoring_seq(a: &Snapshot, b: &Snapshot) -> bool {
 }
 
 fn profile<'a>(profiles: &'a [Profile], name: &str) -> &'a Profile {
-    profiles.iter().find(|p| p.name == name).or_else(|| profiles.first()).expect("store always yields a profile")
+    profiles
+        .iter()
+        .find(|p| p.name == name)
+        .or_else(|| profiles.first())
+        .expect("store always yields a profile")
 }
 
 /// Whether a physical pad of `kind` could be a virtual pad of `virt` read back.
 fn same_family(kind: PadKind, virt: VirtualKind) -> bool {
     match virt {
-        VirtualKind::XboxSeries | VirtualKind::XboxOne => matches!(kind, PadKind::XboxOne | PadKind::Xbox360 | PadKind::Generic),
+        VirtualKind::XboxSeries | VirtualKind::XboxOne => {
+            matches!(kind, PadKind::XboxOne | PadKind::Xbox360 | PadKind::Generic)
+        }
         VirtualKind::DualSense => matches!(kind, PadKind::DualSense | PadKind::DualSenseEdge),
         VirtualKind::DualShock4 => kind == PadKind::DualShock4,
         VirtualKind::SwitchPro => kind == PadKind::SwitchPro,
@@ -172,9 +190,17 @@ fn same_family(kind: PadKind, virt: VirtualKind) -> bool {
 
 fn add_pad(st: &mut State, info: PadInfo) {
     let now = Instant::now();
-    st.created.retain(|(at, _)| now.duration_since(*at) < ECHO_WINDOW);
-    let echo = st.created.iter().any(|(_, virt)| same_family(info.kind, *virt));
-    let profile = st.profiles.first().map(|p| p.name.clone()).unwrap_or_default();
+    st.created
+        .retain(|(at, _)| now.duration_since(*at) < ECHO_WINDOW);
+    let echo = st
+        .created
+        .iter()
+        .any(|(_, virt)| same_family(info.kind, *virt));
+    let profile = st
+        .profiles
+        .first()
+        .map(|p| p.name.clone())
+        .unwrap_or_default();
     st.pads.insert(
         info.id,
         Pad {
@@ -207,7 +233,10 @@ fn connect_driver(st: &mut State, now: Instant) {
     match Driver::connect() {
         Ok(driver) => {
             let info = driver.info();
-            st.driver_status = DriverStatus::Ready { max_slots: info.max_slots, kinds: info.kinds };
+            st.driver_status = DriverStatus::Ready {
+                max_slots: info.max_slots,
+                kinds: info.kinds,
+            };
             st.driver = Some(driver);
         }
         Err(VpadError::NotInstalled) => st.driver_status = DriverStatus::NotInstalled,
@@ -220,7 +249,11 @@ fn connect_driver(st: &mut State, now: Instant) {
 }
 
 fn free_slot(pads: &BTreeMap<PadId, Pad>, max: u32) -> Option<u32> {
-    (0..max).find(|s| !pads.values().any(|p| p.virt.as_ref().is_some_and(|v| v.slot == *s)))
+    (0..max).find(|s| {
+        !pads
+            .values()
+            .any(|p| p.virt.as_ref().is_some_and(|v| v.slot == *s))
+    })
 }
 
 fn frame(st: &mut State, host: &mut InputHost, now: Instant) {
@@ -231,8 +264,14 @@ fn frame(st: &mut State, host: &mut InputHost, now: Instant) {
     let ids: Vec<PadId> = st.pads.keys().copied().collect();
     let mut driver_lost = false;
     for id in ids {
-        let Some(raw) = host.state(id).copied() else { continue };
-        let want_kind = if st.pads[&id].echo { None } else { profile(&st.profiles, &st.pads[&id].profile).virtual_kind };
+        let Some(raw) = host.state(id).copied() else {
+            continue;
+        };
+        let want_kind = if st.pads[&id].echo {
+            None
+        } else {
+            profile(&st.profiles, &st.pads[&id].profile).virtual_kind
+        };
 
         // Virtual slot lifecycle: match the profile's kind.
         let needs_slot = st.pads[&id].virt.as_ref().map(|v| v.kind) != want_kind;
@@ -247,7 +286,13 @@ fn frame(st: &mut State, host: &mut InputHost, now: Instant) {
                 && let Some(slot) = free_slot(&st.pads, max_slots)
             {
                 let status = VirtualStatus::Pending("creating".into());
-                st.pads.get_mut(&id).expect("pad").virt = Some(Virt { kind, slot, status, created: false, retry_at: now });
+                st.pads.get_mut(&id).expect("pad").virt = Some(Virt {
+                    kind,
+                    slot,
+                    status,
+                    created: false,
+                    retry_at: now,
+                });
             }
         }
 
@@ -303,7 +348,10 @@ fn frame(st: &mut State, host: &mut InputHost, now: Instant) {
         let mut out = physical_output(prof, &pad.game_output);
         if let Some(until) = pad.identify_until {
             if now < until {
-                out.rumble = Some(Rumble { low: 0x8000, high: 0x8000 });
+                out.rumble = Some(Rumble {
+                    low: 0x8000,
+                    high: 0x8000,
+                });
             } else {
                 pad.identify_until = None;
                 out.rumble = Some(pad.game_output.rumble.unwrap_or_default());
@@ -398,11 +446,15 @@ fn snapshot(st: &State, input_error: Option<String>) -> Snapshot {
                 raw: p.raw,
                 mapped: p.mapped,
                 game_output: p.game_output,
-                virtual_pad: p.virt.as_ref().map(|v| VirtualView { kind: v.kind, slot: v.slot, status: v.status.clone() }),
+                virtual_pad: p.virt.as_ref().map(|v| VirtualView {
+                    kind: v.kind,
+                    slot: v.slot,
+                    status: v.status.clone(),
+                }),
                 profile: p.profile.clone(),
             })
             .collect(),
-        profiles: st.profiles.iter().map(|p| p.name.clone()).collect(),
+        profiles: st.profiles.clone(),
         rate_hz: st.rate_hz,
     }
 }

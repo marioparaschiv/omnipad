@@ -33,7 +33,12 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
         Scene::Instruments => instruments::view(s, &t),
         Scene::Accent => accent::view(s, &t),
     };
-    let page = col().w_full().h_full().fill(t.c.surface).child(header(s, &t)).child(body.w_full().grow(1.0).px(space::S8).pt(space::S6));
+    let page = col()
+        .w_full()
+        .h_full()
+        .fill(t.c.surface)
+        .child(header(s, &t))
+        .child(body.w_full().grow(1.0).px(space::S8).pt(space::S6));
     rune_kit::root(page, layer)
 }
 
@@ -41,7 +46,11 @@ fn header(s: &State, t: &Theme) -> El {
     let title = col()
         .gap(2.0)
         .child(txt("omnipad kit", TITLE, t.c.text))
-        .child(txt(format!("{} · {}", s.scene.title(), s.scene.blurb()), CAPTION, t.c.text_2));
+        .child(txt(
+            format!("{} · {}", s.scene.title(), s.scene.blurb()),
+            CAPTION,
+            t.c.text_2,
+        ));
     let scenes = SegmentedControl::new("scene", Scene::ALL.iter().map(|sc| sc.title()))
         .selected(Scene::ALL.iter().position(|sc| *sc == s.scene).unwrap_or(0))
         .on_select(|s: &mut State, i| s.scene = Scene::ALL[i])
@@ -50,7 +59,13 @@ fn header(s: &State, t: &Theme) -> El {
         .gap(space::S2)
         .center_y()
         .child(txt("Dark", CAPTION, t.c.text_2))
-        .child(Switch::new(s.dark).key("dark").label("Dark appearance").on_toggle(|s: &mut State| s.dark = !s.dark).build(t));
+        .child(
+            Switch::new(s.dark)
+                .key("dark")
+                .label("Dark appearance")
+                .on_toggle(|s: &mut State| s.dark = !s.dark)
+                .build(t),
+        );
     row()
         .w_full()
         .h(76.0)
@@ -60,7 +75,12 @@ fn header(s: &State, t: &Theme) -> El {
         .fill(t.c.canvas)
         .child(title)
         .child(row().gap(space::S6).center_y().child(scenes).child(theme))
-        .child(el().absolute(0.0, 76.0 - t.hair).w_full().h(t.hair).fill(t.c.hairline))
+        .child(
+            el().absolute(0.0, 76.0 - t.hair)
+                .w_full()
+                .h(t.hair)
+                .fill(t.c.hairline),
+        )
 }
 
 /// A titled block on the surface: a header and its content, separated by space, not a box.
@@ -88,5 +108,8 @@ const SCENES: &[(&str, SceneFn)] = &[
 pub const SIZE: (f32, f32) = (1280.0, 960.0);
 
 fn main() {
-    rune::run(AppSpec::<State> { scenes: SCENES, ..AppSpec::new("omnipad kit", SIZE, State::new, view) });
+    rune::run(AppSpec::<State> {
+        scenes: SCENES,
+        ..AppSpec::new("omnipad kit", SIZE, State::new, view)
+    });
 }

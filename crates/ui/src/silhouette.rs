@@ -94,7 +94,9 @@ fn body((start, segs): Half) -> Path {
         path = path.cubic_to(*c1, *c2, *p);
     }
     // Back up the right side: each segment reversed and mirrored.
-    let ends: Vec<[f32; 2]> = std::iter::once(start).chain(segs.iter().map(|s| s[2])).collect();
+    let ends: Vec<[f32; 2]> = std::iter::once(start)
+        .chain(segs.iter().map(|s| s[2]))
+        .collect();
     for (i, [c1, c2, _]) in segs.iter().enumerate().rev() {
         path = path.cubic_to(mirror(*c2), mirror(*c1), mirror(ends[i]));
     }
@@ -111,7 +113,12 @@ pub struct PadSilhouette {
 
 impl PadSilhouette {
     pub fn new(family: impl Into<Family>) -> PadSilhouette {
-        PadSilhouette { family: family.into(), width: 48.0, color: None, lightbar: None }
+        PadSilhouette {
+            family: family.into(),
+            width: 48.0,
+            color: None,
+            lightbar: None,
+        }
     }
 
     pub fn kind(kind: PadKind) -> PadSilhouette {
@@ -142,19 +149,46 @@ impl PadSilhouette {
         let w = (self.width / 48.0).clamp(0.8, 1.6) * 1.25;
         let thin = w * 0.85;
         let path = body_path(self.family);
-        let mut s = Shape::new().fill_path(&path, t.c.control).stroke_path(&path, w, rune::LineCap::Round, ink);
-        let dpad = |s: Shape, c: [f32; 2], r: f32| seg(seg(s, [c[0] - r, c[1]], [c[0] + r, c[1]], thin * 1.6, detail), [c[0], c[1] - r], [c[0], c[1] + r], thin * 1.6, detail);
-        let face = |s: Shape, c: [f32; 2], d: f32, r: f32| {
-            [[0.0, -d], [d, 0.0], [0.0, d], [-d, 0.0]].iter().fold(s, |s, o| disc(s, [c[0] + o[0], c[1] + o[1]], r, detail))
+        let mut s = Shape::new().fill_path(&path, t.c.control).stroke_path(
+            &path,
+            w,
+            rune::LineCap::Round,
+            ink,
+        );
+        let dpad = |s: Shape, c: [f32; 2], r: f32| {
+            seg(
+                seg(s, [c[0] - r, c[1]], [c[0] + r, c[1]], thin * 1.6, detail),
+                [c[0], c[1] - r],
+                [c[0], c[1] + r],
+                thin * 1.6,
+                detail,
+            )
         };
-        let stick = |s: Shape, c: [f32; 2], r: f32| disc(ring(s, c, r, thin, detail), c, r * 0.42, detail);
+        let face = |s: Shape, c: [f32; 2], d: f32, r: f32| {
+            [[0.0, -d], [d, 0.0], [0.0, d], [-d, 0.0]]
+                .iter()
+                .fold(s, |s, o| disc(s, [c[0] + o[0], c[1] + o[1]], r, detail))
+        };
+        let stick =
+            |s: Shape, c: [f32; 2], r: f32| disc(ring(s, c, r, thin, detail), c, r * 0.42, detail);
         let glow = self.lightbar;
         s = match self.family {
             Family::PlayStation => {
-                let pad = Path::new().move_to([22.0, 5.6]).line_to([42.0, 5.6]).line_to([41.0, 14.0]).line_to([23.0, 14.0]).close();
+                let pad = Path::new()
+                    .move_to([22.0, 5.6])
+                    .line_to([42.0, 5.6])
+                    .line_to([41.0, 14.0])
+                    .line_to([23.0, 14.0])
+                    .close();
                 let mut s = s.stroke_path(&pad, thin, rune::LineCap::Round, detail);
                 if let Some(c) = glow {
-                    s = seg(seg(s, [21.0, 6.6], [22.2, 14.6], thin * 1.8, c), [43.0, 6.6], [41.8, 14.6], thin * 1.8, c);
+                    s = seg(
+                        seg(s, [21.0, 6.6], [22.2, 14.6], thin * 1.8, c),
+                        [43.0, 6.6],
+                        [41.8, 14.6],
+                        thin * 1.8,
+                        c,
+                    );
                 }
                 let s = dpad(s, [13.6, 15.6], 2.6);
                 let s = face(s, [50.4, 15.6], 3.2, 1.15);
@@ -174,13 +208,22 @@ impl PadSilhouette {
                 }
             }
             Family::Steam => {
-                let s = ring(ring(s, [16.0, 15.0], 6.6, thin, detail), [48.0, 15.0], 6.6, thin, detail);
+                let s = ring(
+                    ring(s, [16.0, 15.0], 6.6, thin, detail),
+                    [48.0, 15.0],
+                    6.6,
+                    thin,
+                    detail,
+                );
                 let s = stick(s, [24.6, 22.0], 2.8);
                 let s = face(s, [40.0, 22.2], 2.2, 0.95);
                 disc(s, [32.0, 10.0], 1.8, glow.unwrap_or(detail))
             }
             Family::Generic => face(dpad(s, [16.0, 18.0], 2.6), [48.0, 18.0], 3.0, 1.15),
         };
-        canvas(s.view_box(W, H)).size(self.width, self.width * H / W).role("image").label(format!("{} controller", self.family.name()))
+        canvas(s.view_box(W, H))
+            .size(self.width, self.width * H / W)
+            .role("image")
+            .label(format!("{} controller", self.family.name()))
     }
 }

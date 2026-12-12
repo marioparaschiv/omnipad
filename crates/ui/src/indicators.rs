@@ -14,7 +14,11 @@ pub struct StatusDot {
 
 impl StatusDot {
     pub fn new(status: Status) -> StatusDot {
-        StatusDot { status, label: None, size: 8.0 }
+        StatusDot {
+            status,
+            label: None,
+            size: 8.0,
+        }
     }
 
     pub fn label(mut self, label: impl Into<String>) -> Self {
@@ -32,16 +36,41 @@ impl StatusDot {
         let d = self.size;
         let box_d = d * 2.5;
         let off = (box_d - d) / 2.0;
-        let mut spot = el().size(box_d, box_d).child(el().absolute(off, off).size(d, d).radius(d / 2.0).fill(tone.fg));
+        let mut spot = el().size(box_d, box_d).child(
+            el().absolute(off, off)
+                .size(d, d)
+                .radius(d / 2.0)
+                .fill(tone.fg),
+        );
         if matches!(self.status, Status::Ok | Status::Pending) {
-            let halo = el().absolute(0.0, 0.0).size(box_d, box_d).radius(box_d / 2.0).fill(tone.fg.alpha(0.32));
-            spot = el().size(box_d, box_d).child(halo.looping(LoopSpec::scale(motion::PULSE, 0.0, 0.4, 1.0)).a11y_hidden()).child(
-                el().absolute(off, off).size(d, d).radius(d / 2.0).fill(tone.fg),
-            );
+            let halo = el()
+                .absolute(0.0, 0.0)
+                .size(box_d, box_d)
+                .radius(box_d / 2.0)
+                .fill(tone.fg.alpha(0.32));
+            spot = el()
+                .size(box_d, box_d)
+                .child(
+                    halo.looping(LoopSpec::scale(motion::PULSE, 0.0, 0.4, 1.0))
+                        .a11y_hidden(),
+                )
+                .child(
+                    el().absolute(off, off)
+                        .size(d, d)
+                        .radius(d / 2.0)
+                        .fill(tone.fg),
+                );
         }
         let spot = spot.a11y_hidden();
         match self.label {
-            Some(l) => row().gap(space::S1).center_y().role("status").label(l.clone()).child(spot).child(txt(l, LABEL, t.c.text_2).a11y_hidden()).ml(-off),
+            Some(l) => row()
+                .gap(space::S1)
+                .center_y()
+                .role("status")
+                .label(l.clone())
+                .child(spot)
+                .child(txt(l, LABEL, t.c.text_2).a11y_hidden())
+                .ml(-off),
             None => spot,
         }
     }
@@ -64,11 +93,20 @@ impl LightbarSwatch {
     }
 
     pub fn build(self, t: &Theme) -> El {
-        let slot = el().size(48.0, 14.0).radius(7.0).fill(t.c.well).padding(3.0);
+        let slot = el()
+            .size(48.0, 14.0)
+            .radius(7.0)
+            .fill(t.c.well)
+            .padding(3.0);
         let (slot, label) = match self.rgb {
             Some([r, g, b]) => {
                 let lin = |v: u8| rune::color::srgb_decode(v as f32 / 255.0);
-                let c = Color { r: lin(r), g: lin(g), b: lin(b), a: 1.0 };
+                let c = Color {
+                    r: lin(r),
+                    g: lin(g),
+                    b: lin(b),
+                    a: 1.0,
+                };
                 (
                     slot.child(el().w_full().h_full().radius(4.0).fill(c)),
                     format!("#{r:02X}{g:02X}{b:02X}"),
@@ -76,7 +114,12 @@ impl LightbarSwatch {
             }
             None => (slot.border(t.hair, t.c.line), "Off".to_owned()),
         };
-        let mut r = row().gap(space::S2 + 2.0).center_y().role("image").label(format!("Lightbar {label}")).child(slot.a11y_hidden());
+        let mut r = row()
+            .gap(space::S2 + 2.0)
+            .center_y()
+            .role("image")
+            .label(format!("Lightbar {label}"))
+            .child(slot.a11y_hidden());
         if self.hex {
             r = r.child(txt(label, MONO, t.c.text_2).a11y_hidden());
         }
@@ -110,9 +153,20 @@ impl PlayerLeds {
                 on.push((i + 1).to_string());
             }
             let led = el().size(12.0, 4.0).radius(2.0);
-            r = r.child(if is_on { led.fill(lit) } else { led.fill(t.c.track) }.a11y_hidden());
+            r = r.child(
+                if is_on {
+                    led.fill(lit)
+                } else {
+                    led.fill(t.c.track)
+                }
+                .a11y_hidden(),
+            );
         }
-        r.label(if on.is_empty() { "Player LEDs off".to_owned() } else { format!("Player LEDs {}", on.join(", ")) })
+        r.label(if on.is_empty() {
+            "Player LEDs off".to_owned()
+        } else {
+            format!("Player LEDs {}", on.join(", "))
+        })
     }
 }
 
@@ -125,7 +179,11 @@ pub struct HexBytes {
 
 impl HexBytes {
     pub fn new(bytes: &[u8]) -> HexBytes {
-        HexBytes { bytes: bytes.to_vec(), group: 2, prefix: None }
+        HexBytes {
+            bytes: bytes.to_vec(),
+            group: 2,
+            prefix: None,
+        }
     }
 
     /// Bytes per group (default 2).
@@ -142,14 +200,26 @@ impl HexBytes {
 
     pub fn build(self, t: &Theme) -> El {
         let mut r = row().gap(space::S2 + 2.0).center_y().role("image");
-        let label = self.bytes.iter().map(|b| format!("{b:02X}")).collect::<Vec<_>>().join(" ");
+        let label = self
+            .bytes
+            .iter()
+            .map(|b| format!("{b:02X}"))
+            .collect::<Vec<_>>()
+            .join(" ");
         if let Some(p) = &self.prefix {
             r = r.child(txt(p.clone(), MONO, t.c.accent_text).a11y_hidden());
         }
         for chunk in self.bytes.chunks(self.group) {
             let mut g = row().gap(4.0);
             for b in chunk {
-                g = g.child(txt(format!("{b:02X}"), MONO, if *b == 0 { t.c.text_3 } else { t.c.text }).a11y_hidden());
+                g = g.child(
+                    txt(
+                        format!("{b:02X}"),
+                        MONO,
+                        if *b == 0 { t.c.text_3 } else { t.c.text },
+                    )
+                    .a11y_hidden(),
+                );
             }
             r = r.child(g);
         }

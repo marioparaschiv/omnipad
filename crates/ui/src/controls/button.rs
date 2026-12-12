@@ -44,7 +44,12 @@ fn colors(t: &Theme, v: Variant) -> (Color, Color, Color, Color) {
         Variant::Primary => (c.accent, c.accent_hover, c.accent_press, c.on_accent),
         Variant::Secondary => (c.control, c.control_hover, c.control_press, c.text),
         Variant::Ghost => (Color::TRANSPARENT, c.control, c.control_press, c.text_2),
-        Variant::Danger => (c.danger.subtle, c.danger.subtle.mix(c.danger.fg, 0.14), c.danger.subtle.mix(c.danger.fg, 0.24), c.danger.fg),
+        Variant::Danger => (
+            c.danger.subtle,
+            c.danger.subtle.mix(c.danger.fg, 0.14),
+            c.danger.subtle.mix(c.danger.fg, 0.24),
+            c.danger.fg,
+        ),
     }
 }
 
@@ -62,7 +67,16 @@ pub struct Button {
 
 impl Button {
     pub fn new(label: impl Into<String>) -> Button {
-        Button { label: label.into(), key: None, variant: Variant::Secondary, size: Size::Md, icon: None, state: Interaction::Rest, press: None, full_width: false }
+        Button {
+            label: label.into(),
+            key: None,
+            variant: Variant::Secondary,
+            size: Size::Md,
+            icon: None,
+            state: Interaction::Rest,
+            press: None,
+            full_width: false,
+        }
     }
 
     pub fn key(mut self, key: impl Into<String>) -> Self {
@@ -134,7 +148,12 @@ impl Button {
         let h = self.size.height();
         let (font, pad, r, gap) = match self.size {
             Size::Sm => (LABEL, space::S3 - 2.0, radius::SM, space::S1 + 2.0),
-            Size::Md => (BODY_STRONG, space::S4 - 2.0, radius::MD - 1.0, space::S2 - 2.0),
+            Size::Md => (
+                BODY_STRONG,
+                space::S4 - 2.0,
+                radius::MD - 1.0,
+                space::S2 - 2.0,
+            ),
         };
         let pad_l = if self.icon.is_some() { pad - 3.0 } else { pad };
         let mut content = row().h(h).pl(pad_l).pr(pad).gap(gap).center().radius(r);
@@ -145,13 +164,27 @@ impl Button {
             content = content.key(k);
         }
         if let Some(i) = self.icon {
-            content = content.child(icon(i, if self.size == Size::Sm { 14.0 } else { size::ICON }, ink));
+            content = content.child(icon(
+                i,
+                if self.size == Size::Sm {
+                    14.0
+                } else {
+                    size::ICON
+                },
+                ink,
+            ));
         }
         content = content.child(txt(self.label.clone(), font, ink).a11y_hidden());
         let content = fill_states(content, self.state, fill, hover, press);
-        let content = if self.state == Interaction::Rest { content.press_scale(motion::PRESS_SCALE) } else { content };
+        let content = if self.state == Interaction::Rest {
+            content.press_scale(motion::PRESS_SCALE)
+        } else {
+            content
+        };
         let content = finish(t, content, self.state, 2.0);
-        let mut b = headless::Button::new(content).label(self.label).disabled(self.state.disabled());
+        let mut b = headless::Button::new(content)
+            .label(self.label)
+            .disabled(self.state.disabled());
         if let Some(p) = self.press {
             b = b.on_press(p);
         }
@@ -173,7 +206,16 @@ pub struct IconButton {
 
 impl IconButton {
     pub fn new(icon: Icon, label: impl Into<String>) -> IconButton {
-        IconButton { icon, label: label.into(), key: None, variant: Variant::Ghost, size: Size::Md, active: false, state: Interaction::Rest, press: None }
+        IconButton {
+            icon,
+            label: label.into(),
+            key: None,
+            variant: Variant::Ghost,
+            size: Size::Md,
+            active: false,
+            state: Interaction::Rest,
+            press: None,
+        }
     }
 
     pub fn key(mut self, key: impl Into<String>) -> Self {
@@ -231,15 +273,33 @@ impl IconButton {
             ink = t.c.accent_text;
         }
         let d = self.size.height();
-        let mut content = el().size(d, d).center().radius(if self.size == Size::Sm { radius::SM } else { radius::MD - 1.0 });
+        let mut content = el().size(d, d).center().radius(if self.size == Size::Sm {
+            radius::SM
+        } else {
+            radius::MD - 1.0
+        });
         if let Some(k) = self.key {
             content = content.key(k);
         }
-        content = content.child(icon(self.icon, if self.size == Size::Sm { 14.0 } else { size::ICON }, ink));
+        content = content.child(icon(
+            self.icon,
+            if self.size == Size::Sm {
+                14.0
+            } else {
+                size::ICON
+            },
+            ink,
+        ));
         let content = fill_states(content, self.state, fill, hover, press);
-        let content = if self.state == Interaction::Rest { content.press_scale(0.94) } else { content };
+        let content = if self.state == Interaction::Rest {
+            content.press_scale(0.94)
+        } else {
+            content
+        };
         let content = finish(t, content, self.state, 2.0);
-        let mut b = headless::Button::new(content).label(self.label).disabled(self.state.disabled());
+        let mut b = headless::Button::new(content)
+            .label(self.label)
+            .disabled(self.state.disabled());
         if self.active {
             b = b.pressed(true);
         }

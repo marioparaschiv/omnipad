@@ -28,8 +28,12 @@ pub struct Config {
 
 impl Default for Config {
     fn default() -> Self {
-        let base = std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
-        Config { profile_dir: base.join("omnipad").join("profiles") }
+        let base = std::env::var_os("APPDATA")
+            .map(PathBuf::from)
+            .unwrap_or_else(std::env::temp_dir);
+        Config {
+            profile_dir: base.join("omnipad").join("profiles"),
+        }
     }
 }
 
@@ -58,7 +62,9 @@ impl Service {
     pub fn spawn(config: Config, notify: impl Fn() + Send + 'static) -> Service {
         let (commands, rx) = bounded(256);
         let (done_tx, done) = bounded(1);
-        let shared = Arc::new(Shared { latest: Mutex::new(None) });
+        let shared = Arc::new(Shared {
+            latest: Mutex::new(None),
+        });
         let thread_shared = shared.clone();
         let thread = std::thread::Builder::new()
             .name("omnipad-service".into())
@@ -72,13 +78,21 @@ impl Service {
                         .cloned()
                         .or_else(|| panic.downcast_ref::<&str>().map(|s| s.to_string()))
                         .unwrap_or_else(|| "unknown panic".into());
-                    thread_shared.publish(Snapshot { input_error: Some(format!("service crashed: {msg}")), ..Snapshot::default() });
+                    thread_shared.publish(Snapshot {
+                        input_error: Some(format!("service crashed: {msg}")),
+                        ..Snapshot::default()
+                    });
                     notify();
                 }
                 let _ = done_tx.send(());
             })
             .expect("spawn service thread");
-        Service { commands, shared, done, thread: Some(thread) }
+        Service {
+            commands,
+            shared,
+            done,
+            thread: Some(thread),
+        }
     }
 
     /// Queue `cmd`. Never blocks; false when the queue is full or the service has stopped.
@@ -91,7 +105,11 @@ impl Service {
 
     /// The newest snapshot since the last call, if any. Never blocks for longer than a swap.
     pub fn take(&self) -> Option<Snapshot> {
-        self.shared.latest.lock().unwrap_or_else(|e| e.into_inner()).take()
+        self.shared
+            .latest
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .take()
     }
 }
 

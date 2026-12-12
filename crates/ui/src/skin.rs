@@ -17,7 +17,9 @@ use std::sync::OnceLock;
 
 use omnipad_model::{PadKind, button as b};
 use rune::color::srgb_decode;
-use rune::{Area, Color, FillRule, LineCap, LineJoin, Path, ShapeGradient as Gradient, StrokeStyle};
+use rune::{
+    Area, Color, FillRule, LineCap, LineJoin, Path, ShapeGradient as Gradient, StrokeStyle,
+};
 use tiny_skia_path::PathSegment;
 use usvg::{Node, Paint as SvgPaint, Transform};
 
@@ -62,7 +64,10 @@ impl SkinKind {
     }
 
     fn playstation(self) -> bool {
-        matches!(self, SkinKind::DualSense | SkinKind::DualSenseEdge | SkinKind::DualShock4)
+        matches!(
+            self,
+            SkinKind::DualSense | SkinKind::DualSenseEdge | SkinKind::DualShock4
+        )
     }
 }
 
@@ -109,7 +114,11 @@ pub(crate) struct Ramp {
 impl Ramp {
     pub fn gradient(&self, stops: &[(f32, Color)]) -> Gradient {
         let [a, b, c, d] = self.geom;
-        let g = if self.radial { Gradient::radial([a, b], c, stops) } else { Gradient::linear([a, b], [c, d], stops) };
+        let g = if self.radial {
+            Gradient::radial([a, b], c, stops)
+        } else {
+            Gradient::linear([a, b], [c, d], stops)
+        };
         g.transformed(self.affine)
     }
 }
@@ -153,15 +162,26 @@ pub struct Skin {
 impl Skin {
     /// The skin for `kind`, parsed on first use; None for controllers without one.
     pub fn get(kind: PadKind) -> Option<&'static Skin> {
-        static SKINS: [OnceLock<Option<Skin>>; SkinKind::COUNT] = [const { OnceLock::new() }; SkinKind::COUNT];
+        static SKINS: [OnceLock<Option<Skin>>; SkinKind::COUNT] =
+            [const { OnceLock::new() }; SkinKind::COUNT];
         let k = SkinKind::of(kind)?;
-        SKINS[k as usize].get_or_init(|| Skin::parse(k, k.source())).as_ref()
+        SKINS[k as usize]
+            .get_or_init(|| Skin::parse(k, k.source()))
+            .as_ref()
     }
 
     pub(crate) fn parse(kind: SkinKind, svg: &str) -> Option<Skin> {
-        let tree = usvg::Tree::from_str(svg.trim_start_matches('\u{feff}'), &usvg::Options::default()).ok()?;
+        let tree = usvg::Tree::from_str(
+            svg.trim_start_matches('\u{feff}'),
+            &usvg::Options::default(),
+        )
+        .ok()?;
         let mut items = Vec::new();
-        let ctx = Ctx { slot: Slot::Static, pose: Pose::Any, opacity: 1.0 };
+        let ctx = Ctx {
+            slot: Slot::Static,
+            pose: Pose::Any,
+            opacity: 1.0,
+        };
         walk(kind, tree.root(), ctx, &mut items);
         let mut layers: Vec<Layer> = Vec::new();
         let mut all: Option<[f32; 4]> = None;
@@ -172,7 +192,11 @@ impl Skin {
                     l.bounds = union(Some(l.bounds), b);
                     l.items.push(item);
                 }
-                _ => layers.push(Layer { slot, items: vec![item], bounds: b }),
+                _ => layers.push(Layer {
+                    slot,
+                    items: vec![item],
+                    bounds: b,
+                }),
             }
         }
         let [x0, y0, x1, y1] = all?;
@@ -181,7 +205,12 @@ impl Skin {
             l.bounds = [a, b, c - a, d - b];
         }
         let size = tree.size();
-        Some(Skin { kind, size: [size.width(), size.height()], bounds: [x0, y0, x1 - x0, y1 - y0], layers })
+        Some(Skin {
+            kind,
+            size: [size.width(), size.height()],
+            bounds: [x0, y0, x1 - x0, y1 - y0],
+            layers,
+        })
     }
 
     /// The first layer in `slot`, e.g. the touchpad's.
@@ -200,7 +229,12 @@ struct Ctx {
 /// `[x0, y0, x1, y1]` of both.
 fn union(a: Option<[f32; 4]>, b: [f32; 4]) -> [f32; 4] {
     match a {
-        Some(a) => [a[0].min(b[0]), a[1].min(b[1]), a[2].max(b[2]), a[3].max(b[3])],
+        Some(a) => [
+            a[0].min(b[0]),
+            a[1].min(b[1]),
+            a[2].max(b[2]),
+            a[3].max(b[3]),
+        ],
         None => b,
     }
 }
@@ -224,7 +258,11 @@ fn enter(kind: SkinKind, id: &str, ctx: Ctx) -> Option<Ctx> {
             "BUTTON_DPAD_DOWN" => Slot::Button(b::DPAD_DOWN),
             "BUTTON_DPAD_LEFT" => Slot::Button(b::DPAD_LEFT),
             "BUTTON_DPAD_RIGHT" => Slot::Button(b::DPAD_RIGHT),
-            _ => id.strip_prefix("BUTTON_").and_then(|n| n.parse().ok()).and_then(|n| button(kind, n)).map_or(Slot::Static, Slot::Button),
+            _ => id
+                .strip_prefix("BUTTON_")
+                .and_then(|n| n.parse().ok())
+                .and_then(|n| button(kind, n))
+                .map_or(Slot::Static, Slot::Button),
         };
     } else if id.ends_with("Pressed") {
         c.pose = Pose::Pressed;
@@ -268,7 +306,11 @@ fn walk(kind: SkinKind, g: &usvg::Group, ctx: Ctx, out: &mut Vec<(Slot, Item, [f
             Node::Path(p) if p.is_visible() => {
                 let id = p.id();
                 let mut slot = ctx.slot;
-                if let Some(n) = id.strip_prefix("PlayerLed").and_then(|n| n.parse::<u8>().ok()).filter(|n| (1..=5).contains(n)) {
+                if let Some(n) = id
+                    .strip_prefix("PlayerLed")
+                    .and_then(|n| n.parse::<u8>().ok())
+                    .filter(|n| (1..=5).contains(n))
+                {
                     slot = Slot::PlayerLed(n - 1);
                 }
                 let role = if id.contains("Background") {
@@ -282,17 +324,36 @@ fn walk(kind: SkinKind, g: &usvg::Group, ctx: Ctx, out: &mut Vec<(Slot, Item, [f
                 };
                 let path = convert(p.data(), p.abs_transform());
                 let Some(b) = bounds(&path.1) else { continue };
-                let item = |draw| (slot, Item { pose: ctx.pose, role, draw }, b);
+                let item = |draw| {
+                    (
+                        slot,
+                        Item {
+                            pose: ctx.pose,
+                            role,
+                            draw,
+                        },
+                        b,
+                    )
+                };
                 let fill = p.fill().and_then(|f| {
-                    let rule = if f.rule() == usvg::FillRule::EvenOdd { FillRule::EvenOdd } else { FillRule::NonZero };
+                    let rule = if f.rule() == usvg::FillRule::EvenOdd {
+                        FillRule::EvenOdd
+                    } else {
+                        FillRule::NonZero
+                    };
                     let a = f.opacity().get() * ctx.opacity;
                     match f.paint() {
-                        SvgPaint::Color(c) => Some(Draw::Fill(Area::new(&path.0, rule), color(*c, a))),
-                        paint => ramp(paint, a, p.abs_transform()).map(|g| Draw::FillGradient(Area::new(&path.0, rule), g)),
+                        SvgPaint::Color(c) => {
+                            Some(Draw::Fill(Area::new(&path.0, rule), color(*c, a)))
+                        }
+                        paint => ramp(paint, a, p.abs_transform())
+                            .map(|g| Draw::FillGradient(Area::new(&path.0, rule), g)),
                     }
                 });
                 let stroke = p.stroke().and_then(|s| {
-                    let SvgPaint::Color(c) = s.paint() else { return None };
+                    let SvgPaint::Color(c) = s.paint() else {
+                        return None;
+                    };
                     let t = p.abs_transform();
                     let scale = (t.sx * t.sy - t.kx * t.ky).abs().sqrt();
                     let cap = match s.linecap() {
@@ -305,9 +366,21 @@ fn walk(kind: SkinKind, g: &usvg::Group, ctx: Ctx, out: &mut Vec<(Slot, Item, [f
                         usvg::LineJoin::Bevel => LineJoin::Bevel,
                         _ => LineJoin::Miter,
                     };
-                    let style = StrokeStyle::new().with_cap(cap).with_join(join).with_miter_limit(s.miterlimit().get());
-                    let dash = s.dasharray().map(|d| d.iter().map(|v| v * scale).collect()).unwrap_or_default();
-                    Some(Draw::Stroke(path.0.clone(), s.width().get() * scale, style, color(*c, s.opacity().get() * ctx.opacity), dash))
+                    let style = StrokeStyle::new()
+                        .with_cap(cap)
+                        .with_join(join)
+                        .with_miter_limit(s.miterlimit().get());
+                    let dash = s
+                        .dasharray()
+                        .map(|d| d.iter().map(|v| v * scale).collect())
+                        .unwrap_or_default();
+                    Some(Draw::Stroke(
+                        path.0.clone(),
+                        s.width().get() * scale,
+                        style,
+                        color(*c, s.opacity().get() * ctx.opacity),
+                        dash,
+                    ))
                 });
                 out.extend(fill.map(item));
                 out.extend(stroke.map(item));
@@ -319,23 +392,57 @@ fn walk(kind: SkinKind, g: &usvg::Group, ctx: Ctx, out: &mut Vec<(Slot, Item, [f
 
 fn color(c: usvg::Color, a: f32) -> Color {
     let d = |v: u8| srgb_decode(v as f32 / 255.0);
-    Color { r: d(c.red), g: d(c.green), b: d(c.blue), a }
+    Color {
+        r: d(c.red),
+        g: d(c.green),
+        b: d(c.blue),
+        a,
+    }
 }
 
 fn ramp(paint: &SvgPaint, opacity: f32, t: Transform) -> Option<Ramp> {
-    let stops = |s: &[usvg::Stop]| s.iter().map(|s| (s.offset().get(), color(s.color(), s.opacity().get() * opacity))).collect::<Vec<_>>();
+    let stops = |s: &[usvg::Stop]| {
+        s.iter()
+            .map(|s| {
+                (
+                    s.offset().get(),
+                    color(s.color(), s.opacity().get() * opacity),
+                )
+            })
+            .collect::<Vec<_>>()
+    };
     let (geom, radial, stops, own) = match paint {
-        SvgPaint::LinearGradient(g) => ([g.x1(), g.y1(), g.x2(), g.y2()], false, stops(g.stops()), g.transform()),
-        SvgPaint::RadialGradient(g) => ([g.cx(), g.cy(), g.r().get(), 0.0], true, stops(g.stops()), g.transform()),
+        SvgPaint::LinearGradient(g) => (
+            [g.x1(), g.y1(), g.x2(), g.y2()],
+            false,
+            stops(g.stops()),
+            g.transform(),
+        ),
+        SvgPaint::RadialGradient(g) => (
+            [g.cx(), g.cy(), g.r().get(), 0.0],
+            true,
+            stops(g.stops()),
+            g.transform(),
+        ),
         _ => return None,
     };
     let m = t.pre_concat(own);
-    Some(Ramp { geom, radial, affine: [m.sx, m.ky, m.kx, m.sy, m.tx, m.ty], stops })
+    Some(Ramp {
+        geom,
+        radial,
+        affine: [m.sx, m.ky, m.kx, m.sy, m.tx, m.ty],
+        stops,
+    })
 }
 
 /// The path in skin units, and its flattened points for bounds.
 fn convert(data: &tiny_skia_path::Path, t: Transform) -> (Path, Vec<[f32; 2]>) {
-    let at = |p: tiny_skia_path::Point| [t.sx * p.x + t.kx * p.y + t.tx, t.ky * p.x + t.sy * p.y + t.ty];
+    let at = |p: tiny_skia_path::Point| {
+        [
+            t.sx * p.x + t.kx * p.y + t.tx,
+            t.ky * p.x + t.sy * p.y + t.ty,
+        ]
+    };
     let mut path = Path::new();
     let mut pts = Vec::new();
     for seg in data.segments() {
@@ -363,7 +470,8 @@ fn convert(data: &tiny_skia_path::Path, t: Transform) -> (Path, Vec<[f32; 2]>) {
 }
 
 fn bounds(pts: &[[f32; 2]]) -> Option<[f32; 4]> {
-    pts.iter().fold(None, |b, p| Some(union(b, [p[0], p[1], p[0], p[1]])))
+    pts.iter()
+        .fold(None, |b, p| Some(union(b, [p[0], p[1], p[0], p[1]])))
 }
 
 #[cfg(test)]
@@ -381,7 +489,10 @@ mod tests {
     ];
 
     fn centre(skin: &Skin, slot: Slot) -> [f32; 2] {
-        let [x, y, w, h] = skin.layer(slot).unwrap_or_else(|| panic!("{:?} has {slot:?}", skin.kind)).bounds;
+        let [x, y, w, h] = skin
+            .layer(slot)
+            .unwrap_or_else(|| panic!("{:?} has {slot:?}", skin.kind))
+            .bounds;
         [x + w / 2.0, y + h / 2.0]
     }
 
@@ -391,58 +502,113 @@ mod tests {
             let skin = Skin::get(kind).expect("skin parses");
             let c = |i| centre(skin, Slot::Button(i));
             let (s, e, w, n) = (c(b::SOUTH), c(b::EAST), c(b::WEST), c(b::NORTH));
-            assert!(n[1] < s[1] && w[0] < e[0], "{kind:?}: north above south, west left of east");
+            assert!(
+                n[1] < s[1] && w[0] < e[0],
+                "{kind:?}: north above south, west left of east"
+            );
             let l = centre(skin, Slot::Stick(0));
             if kind == PadKind::SteamController {
                 // No right stick: the right trackpad stands in for it.
                 assert!(skin.layer(Slot::Stick(1)).is_none());
-                let (lp, rp) = (centre(skin, Slot::Trackpad(0)), centre(skin, Slot::Trackpad(1)));
-                assert!(lp[0] < l[0] && l[0] < rp[0] && lp[1] < l[1], "{kind:?}: stick below and right of the left pad");
+                let (lp, rp) = (
+                    centre(skin, Slot::Trackpad(0)),
+                    centre(skin, Slot::Trackpad(1)),
+                );
+                assert!(
+                    lp[0] < l[0] && l[0] < rp[0] && lp[1] < l[1],
+                    "{kind:?}: stick below and right of the left pad"
+                );
             } else {
-                assert!(l[0] < centre(skin, Slot::Stick(1))[0], "{kind:?}: sticks in order");
+                assert!(
+                    l[0] < centre(skin, Slot::Stick(1))[0],
+                    "{kind:?}: sticks in order"
+                );
             }
             assert!(centre(skin, Slot::Trigger(0))[0] < centre(skin, Slot::Trigger(1))[0]);
             let d = |i| c(i);
-            assert!(d(b::DPAD_UP)[1] < d(b::DPAD_DOWN)[1] && d(b::DPAD_LEFT)[0] < d(b::DPAD_RIGHT)[0], "{kind:?}: d-pad");
-            assert!(c(b::LEFT_SHOULDER)[0] < c(b::RIGHT_SHOULDER)[0] && c(b::BACK)[0] < c(b::START)[0]);
+            assert!(
+                d(b::DPAD_UP)[1] < d(b::DPAD_DOWN)[1] && d(b::DPAD_LEFT)[0] < d(b::DPAD_RIGHT)[0],
+                "{kind:?}: d-pad"
+            );
+            assert!(
+                c(b::LEFT_SHOULDER)[0] < c(b::RIGHT_SHOULDER)[0] && c(b::BACK)[0] < c(b::START)[0]
+            );
             c(b::GUIDE);
         }
     }
 
     #[test]
     fn playstation_skins_have_a_touchpad_and_the_edge_its_paddles() {
-        for kind in [PadKind::DualSense, PadKind::DualSenseEdge, PadKind::DualShock4] {
-            assert!(Skin::get(kind).unwrap().layer(Slot::Button(b::TOUCHPAD)).is_some(), "{kind:?}");
+        for kind in [
+            PadKind::DualSense,
+            PadKind::DualSenseEdge,
+            PadKind::DualShock4,
+        ] {
+            assert!(
+                Skin::get(kind)
+                    .unwrap()
+                    .layer(Slot::Button(b::TOUCHPAD))
+                    .is_some(),
+                "{kind:?}"
+            );
         }
         let edge = Skin::get(PadKind::DualSenseEdge).unwrap();
         let c = |i| centre(edge, Slot::Button(i));
-        assert!(c(b::LEFT_PADDLE1)[0] < c(b::RIGHT_PADDLE1)[0] && c(b::LEFT_PADDLE2)[0] < c(b::RIGHT_PADDLE2)[0]);
-        assert!(Skin::get(PadKind::XboxOne).unwrap().layer(Slot::Button(b::TOUCHPAD)).is_none());
-        assert!(Skin::get(PadKind::JoyConPair).is_none(), "no skin: the drawn model stands in");
+        assert!(
+            c(b::LEFT_PADDLE1)[0] < c(b::RIGHT_PADDLE1)[0]
+                && c(b::LEFT_PADDLE2)[0] < c(b::RIGHT_PADDLE2)[0]
+        );
+        assert!(
+            Skin::get(PadKind::XboxOne)
+                .unwrap()
+                .layer(Slot::Button(b::TOUCHPAD))
+                .is_none()
+        );
+        assert!(
+            Skin::get(PadKind::JoyConPair).is_none(),
+            "no skin: the drawn model stands in"
+        );
     }
 
     #[test]
     fn steam_skins_have_trackpads_paddles_and_quick_access() {
         for kind in [PadKind::SteamController, PadKind::SteamController2026] {
             let skin = Skin::get(kind).unwrap();
-            let (l, r) = (centre(skin, Slot::Trackpad(0)), centre(skin, Slot::Trackpad(1)));
+            let (l, r) = (
+                centre(skin, Slot::Trackpad(0)),
+                centre(skin, Slot::Trackpad(1)),
+            );
             assert!(l[0] < r[0], "{kind:?}: trackpads in order");
             let c = |i| centre(skin, Slot::Button(i));
-            assert!(c(b::LEFT_PADDLE1)[0] < c(b::RIGHT_PADDLE1)[0], "{kind:?}: paddles");
+            assert!(
+                c(b::LEFT_PADDLE1)[0] < c(b::RIGHT_PADDLE1)[0],
+                "{kind:?}: paddles"
+            );
         }
         let triton = Skin::get(PadKind::SteamController2026).unwrap();
         let c = |i| centre(triton, Slot::Button(i));
         assert!(c(b::LEFT_PADDLE2)[0] < c(b::RIGHT_PADDLE2)[0]);
         let pads = centre(triton, Slot::Trackpad(0))[1];
-        assert!(c(b::DPAD_UP)[1] < pads && c(b::NORTH)[1] < pads, "the top row sits above the trackpads");
-        assert!(c(b::MISC1)[0] > centre(triton, Slot::Trackpad(0))[0] && c(b::MISC1)[0] < centre(triton, Slot::Trackpad(1))[0]);
+        assert!(
+            c(b::DPAD_UP)[1] < pads && c(b::NORTH)[1] < pads,
+            "the top row sits above the trackpads"
+        );
+        assert!(
+            c(b::MISC1)[0] > centre(triton, Slot::Trackpad(0))[0]
+                && c(b::MISC1)[0] < centre(triton, Slot::Trackpad(1))[0]
+        );
     }
 
     #[test]
     fn the_switch_pro_has_capture_and_four_player_lights() {
         let skin = Skin::get(PadKind::SwitchPro).unwrap();
         assert!(skin.layer(Slot::Button(b::MISC1)).is_some());
-        let leds: Vec<_> = (0..4).map(|n| centre(skin, Slot::PlayerLed(n))[0]).collect();
-        assert!(leds.windows(2).all(|w| w[0] < w[1]), "player lights left to right");
+        let leds: Vec<_> = (0..4)
+            .map(|n| centre(skin, Slot::PlayerLed(n))[0])
+            .collect();
+        assert!(
+            leds.windows(2).all(|w| w[0] < w[1]),
+            "player lights left to right"
+        );
     }
 }

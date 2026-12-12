@@ -17,7 +17,10 @@ pub struct Trace {
 
 impl Trace {
     pub fn new(cap: usize) -> Trace {
-        Trace { cap: cap.max(2), buf: VecDeque::with_capacity(cap.max(2)) }
+        Trace {
+            cap: cap.max(2),
+            buf: VecDeque::with_capacity(cap.max(2)),
+        }
     }
 
     /// Appends `v`, dropping the oldest sample once full.
@@ -61,7 +64,13 @@ pub struct Sparkline {
 
 impl Sparkline {
     pub fn new(w: f32, h: f32) -> Sparkline {
-        Sparkline { w: Some(w), h, max: 1.0, series: Vec::new(), label: "Signal".into() }
+        Sparkline {
+            w: Some(w),
+            h,
+            max: 1.0,
+            series: Vec::new(),
+            label: "Signal".into(),
+        }
     }
 
     /// Fills its container's width instead of a fixed one.
@@ -78,7 +87,8 @@ impl Sparkline {
 
     /// Adds a trace in `color`. The first series draws on top.
     pub fn series(mut self, trace: &Trace, color: Color) -> Self {
-        self.series.push((trace.iter().collect(), trace.capacity(), color));
+        self.series
+            .push((trace.iter().collect(), trace.capacity(), color));
         self
     }
 
@@ -107,14 +117,25 @@ impl Sparkline {
                 }
                 let step = (w - pad * 2.0) / (*cap - 1) as f32;
                 let x0 = w - pad - step * (vals.len() - 1) as f32;
-                let pts: Vec<[f32; 2]> = vals.iter().enumerate().map(|(i, v)| [x0 + step * i as f32, y(*v)]).collect();
+                let pts: Vec<[f32; 2]> = vals
+                    .iter()
+                    .enumerate()
+                    .map(|(i, v)| [x0 + step * i as f32, y(*v)])
+                    .collect();
                 let last = *pts.last().unwrap_or(&[0.0, 0.0]);
                 s = polyline(s, pts, 1.5, *color);
                 s = disc(s, last, 2.5, *color);
             }
             s
         };
-        let e = el().h(self.h).radius(radius::MD).fill(c.well).clip_rounded(radius::MD).shape_with(draw).role("img").label(self.label);
+        let e = el()
+            .h(self.h)
+            .radius(radius::MD)
+            .fill(c.well)
+            .clip_rounded(radius::MD)
+            .shape_with(draw)
+            .role("img")
+            .label(self.label);
         match self.w {
             Some(w) => e.w(w),
             None => e.w_full(),

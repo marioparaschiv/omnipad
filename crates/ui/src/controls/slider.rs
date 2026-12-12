@@ -100,7 +100,9 @@ impl Slider {
 
     /// `done` is false during a drag and true on release, keys and assistive actions.
     pub fn on_change<S: 'static>(mut self, f: impl Fn(&mut S, f32, bool) + 'static) -> Self {
-        self.change = Some(Box::new(move |h: headless::Slider| h.on_change_tx(move |s: &mut S, v, done, _: &mut Tx| f(s, v, done))));
+        self.change = Some(Box::new(move |h: headless::Slider| {
+            h.on_change_tx(move |s: &mut S, v, done, _: &mut Tx| f(s, v, done))
+        }));
         self
     }
 
@@ -122,7 +124,13 @@ impl Slider {
         let track_y = (HIT - BAR) / 2.0;
         let knob_y = (HIT - KNOB) / 2.0;
 
-        let track = el().grid_place(0, 3, 0, 1).h(BAR).mt(track_y).radius(BAR / 2.0).fill(c.track).a11y_hidden();
+        let track = el()
+            .grid_place(0, 3, 0, 1)
+            .h(BAR)
+            .mt(track_y)
+            .radius(BAR / 2.0)
+            .fill(c.track)
+            .a11y_hidden();
         let fill = el()
             .key(format!("{}-fill", self.key))
             .grid_place(0, 2, 0, 1)
@@ -145,11 +153,17 @@ impl Slider {
             .radius(KNOB / 2.0)
             .fill(knob_fill)
             .border(t.hair.max(0.5) * 2.0, c.accent)
-            .shadow(t.elevation.contact.0, t.elevation.contact.1, t.elevation.contact.2)
+            .shadow(
+                t.elevation.contact.0,
+                t.elevation.contact.1,
+                t.elevation.contact.2,
+            )
             .focus_ring(2.0, 2.0, c.focus)
             .a11y_hidden();
         if self.state == Interaction::Rest {
-            knob = knob.hover_scale(1.08).hover_motion(motion::FEEDBACK, motion::FEEDBACK);
+            knob = knob
+                .hover_scale(1.08)
+                .hover_motion(motion::FEEDBACK, motion::FEEDBACK);
         }
         if self.state == Interaction::Focus {
             knob = knob.outline(2.0, 2.0, c.focus);
@@ -161,9 +175,17 @@ impl Slider {
             let s = (0..n).fold(Shape::new(), |s, i| {
                 let x = KNOB / 2.0 + travel * i as f32 / (n - 1) as f32;
                 let tall = i == 0 || i == n - 1 || (n % 2 == 1 && i == n / 2);
-                s.rect([x - 0.5, HIT - 1.0, 1.0, if tall { 4.0 } else { 3.0 }], if tall { c.tick } else { c.line })
+                s.rect(
+                    [x - 0.5, HIT - 1.0, 1.0, if tall { 4.0 } else { 3.0 }],
+                    if tall { c.tick } else { c.line },
+                )
             });
-            Some(el().grid_place(0, 3, 0, 1).h(HIT + 4.0).shape(s).a11y_hidden())
+            Some(
+                el().grid_place(0, 3, 0, 1)
+                    .h(HIT + 4.0)
+                    .shape(s)
+                    .a11y_hidden(),
+            )
         } else {
             None
         };
@@ -171,7 +193,11 @@ impl Slider {
             .w(self.width)
             .h(HIT)
             .motion(motion::CONTROL)
-            .grid_columns(&[GridTrack::new(0.0, frac * 2.0), GridTrack::fixed(KNOB), GridTrack::new(0.0, (1.0 - frac).max(0.0) * 2.0)])
+            .grid_columns(&[
+                GridTrack::new(0.0, frac * 2.0),
+                GridTrack::fixed(KNOB),
+                GridTrack::new(0.0, (1.0 - frac).max(0.0) * 2.0),
+            ])
             .children(ticks)
             .child(track)
             .child(fill)
@@ -180,13 +206,26 @@ impl Slider {
             h = f(h);
         }
         let control = h.content(visual).build();
-        let control = if self.state.disabled() { control.layer_opacity(0.4) } else { control };
+        let control = if self.state.disabled() {
+            control.layer_opacity(0.4)
+        } else {
+            control
+        };
         match self.readout {
-            Some(r) => row()
-                .gap(space::S3)
-                .center_y()
-                .child(control)
-                .child(txt(r, NUM, if self.state.disabled() { c.text_3 } else { c.text }).w(self.readout_w).align(rune::Align::End).a11y_hidden()),
+            Some(r) => row().gap(space::S3).center_y().child(control).child(
+                txt(
+                    r,
+                    NUM,
+                    if self.state.disabled() {
+                        c.text_3
+                    } else {
+                        c.text
+                    },
+                )
+                .w(self.readout_w)
+                .align(rune::Align::End)
+                .a11y_hidden(),
+            ),
             None => control,
         }
     }
