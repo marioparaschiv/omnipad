@@ -1,7 +1,10 @@
 //! Human-readable names and decoded values for model types.
 
 use omnipad_model::button as b;
-use omnipad_model::{Battery, Connection, PadKind, PadView, Power, TriggerEffect, VirtualKind, VirtualStatus, VirtualView};
+use omnipad_model::{
+    Battery, Connection, PadKind, PadView, Power, TriggerEffect, VirtualKind, VirtualStatus,
+    VirtualView,
+};
 use omnipad_ui::{Family, Status};
 
 /// Short product name for the sidebar and header; a generic pad keeps its own name.
@@ -135,11 +138,19 @@ pub fn trigger_zone(e: TriggerEffect) -> Option<(f32, f32, f32)> {
         // Simple resistance: start position and force.
         0x01 => Some((p[0] as f32 / 255.0, 1.0, p[1] as f32 / 255.0)),
         // Simple trigger: start, end and force.
-        0x02 => Some((p[0] as f32 / 255.0, (p[1] as f32 / 255.0).max(p[0] as f32 / 255.0), p[2] as f32 / 255.0)),
+        0x02 => Some((
+            p[0] as f32 / 255.0,
+            (p[1] as f32 / 255.0).max(p[0] as f32 / 255.0),
+            p[2] as f32 / 255.0,
+        )),
         // Feedback: per-zone 3-bit strengths packed after the zone mask; report their peak.
         0x21 if zones != 0 => {
             let packed = u32::from_le_bytes([p[2], p[3], p[4], p[5]]);
-            let peak = (0..10).filter(|i| zones & (1 << i) != 0).map(|i| (packed >> (3 * i)) & 7).max().unwrap_or(0);
+            let peak = (0..10)
+                .filter(|i| zones & (1 << i) != 0)
+                .map(|i| (packed >> (3 * i)) & 7)
+                .max()
+                .unwrap_or(0);
             let (s, end) = span();
             Some((s, end, (peak + 1) as f32 / 8.0))
         }

@@ -58,7 +58,13 @@ pub struct StickSettings {
 
 impl Default for StickSettings {
     fn default() -> Self {
-        StickSettings { deadzone: 0.05, outer: 1.0, curve: 1.0, invert_x: false, invert_y: false }
+        StickSettings {
+            deadzone: 0.05,
+            outer: 1.0,
+            curve: 1.0,
+            invert_x: false,
+            invert_y: false,
+        }
     }
 }
 
@@ -73,7 +79,11 @@ pub struct TriggerSettings {
 
 impl Default for TriggerSettings {
     fn default() -> Self {
-        TriggerSettings { deadzone: 0.0, outer: 1.0, effect: None }
+        TriggerSettings {
+            deadzone: 0.0,
+            outer: 1.0,
+            effect: None,
+        }
     }
 }
 
@@ -108,6 +118,12 @@ pub struct GyroSettings {
 
 impl Default for GyroSettings {
     fn default() -> Self {
-        GyroSettings { mode: GyroMode::Off, sensitivity: 0.02, hold_button: None, invert_x: false, invert_y: false }
+        GyroSettings {
+            mode: GyroMode::Off,
+            sensitivity: 0.02,
+            hold_button: None,
+            invert_x: false,
+            invert_y: false,
+        }
     }
 }

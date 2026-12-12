@@ -19,7 +19,11 @@ pub struct History {
 
 impl Default for History {
     fn default() -> History {
-        History { gyro: std::array::from_fn(|_| Trace::new(GYRO_SAMPLES)), left: VecDeque::new(), right: VecDeque::new() }
+        History {
+            gyro: std::array::from_fn(|_| Trace::new(GYRO_SAMPLES)),
+            left: VecDeque::new(),
+            right: VecDeque::new(),
+        }
     }
 }
 
@@ -28,7 +32,10 @@ impl History {
         if pad.info.caps.gyro {
             self.push_gyro(pad.raw.gyro);
         }
-        for (trail, p) in [(&mut self.left, pad.mapped.left_stick), (&mut self.right, pad.mapped.right_stick)] {
+        for (trail, p) in [
+            (&mut self.left, pad.mapped.left_stick),
+            (&mut self.right, pad.mapped.right_stick),
+        ] {
             if trail.len() == TRAIL {
                 trail.pop_front();
             }

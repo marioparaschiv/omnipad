@@ -12,7 +12,9 @@ fn main() {
         .nth(1)
         .and_then(|s| s.parse().ok())
         .unwrap_or(10);
-    let config = Config { profile_dir: std::env::temp_dir().join("omnipad-headless-profiles") };
+    let config = Config {
+        profile_dir: std::env::temp_dir().join("omnipad-headless-profiles"),
+    };
     let service = Service::spawn(config, || {});
     let end = Instant::now() + Duration::from_secs(seconds);
     let mut last_print = Instant::now() - Duration::from_secs(1);
@@ -25,7 +27,10 @@ fn main() {
             && let Some(s) = &latest
         {
             last_print = Instant::now();
-            println!("seq {} driver {:?} rate {} Hz input_error {:?}", s.seq, s.driver, s.rate_hz, s.input_error);
+            println!(
+                "seq {} driver {:?} rate {} Hz input_error {:?}",
+                s.seq, s.driver, s.rate_hz, s.input_error
+            );
             for p in &s.pads {
                 let m = &p.mapped;
                 println!(

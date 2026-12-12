@@ -16,7 +16,9 @@ mod profile;
 mod service;
 
 pub use profile::{ButtonMap, GyroMode, GyroSettings, Profile, StickSettings, TriggerSettings};
-pub use service::{Command, DriverStatus, HiderStatus, PadView, Snapshot, VirtualStatus, VirtualView};
+pub use service::{
+    Command, DriverStatus, HiderStatus, PadView, Snapshot, VirtualStatus, VirtualView,
+};
 
 /// A physical pad for as long as it stays connected (SDL's joystick instance id).
 pub type PadId = u32;
@@ -153,7 +155,15 @@ impl PadOutput {
     /// Overlay `newer`'s set fields onto `self`, so `self` holds the latest of each.
     pub fn merge(&mut self, newer: &PadOutput) {
         macro_rules! take { ($($f:ident),*) => { $(if newer.$f.is_some() { self.$f = newer.$f; })* } }
-        take!(rumble, trigger_rumble, lightbar, player_leds, mic_led, left_trigger, right_trigger);
+        take!(
+            rumble,
+            trigger_rumble,
+            lightbar,
+            player_leds,
+            mic_led,
+            left_trigger,
+            right_trigger
+        );
     }
 
     pub fn is_empty(&self) -> bool {
@@ -200,8 +210,16 @@ mod tests {
 
     #[test]
     fn merge_keeps_old_fields_and_takes_new_ones() {
-        let mut out = PadOutput { lightbar: Some([1, 2, 3]), player_leds: Some(4), ..Default::default() };
-        out.merge(&PadOutput { lightbar: Some([9, 9, 9]), rumble: Some(Rumble { low: 1, high: 2 }), ..Default::default() });
+        let mut out = PadOutput {
+            lightbar: Some([1, 2, 3]),
+            player_leds: Some(4),
+            ..Default::default()
+        };
+        out.merge(&PadOutput {
+            lightbar: Some([9, 9, 9]),
+            rumble: Some(Rumble { low: 1, high: 2 }),
+            ..Default::default()
+        });
         assert_eq!(out.lightbar, Some([9, 9, 9]));
         assert_eq!(out.player_leds, Some(4));
         assert_eq!(out.rumble, Some(Rumble { low: 1, high: 2 }));
