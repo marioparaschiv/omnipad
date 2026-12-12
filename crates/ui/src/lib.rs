@@ -19,9 +19,13 @@ pub use controls::{Button, IconButton, SegmentedControl, Select, Size, Slider, S
 pub use glyphs::{ButtonGlyph, Family, Part, part_name};
 pub use icons::{Icon, icon};
 pub use indicators::{HexBytes, LightbarSwatch, PlayerLeds, StatusDot};
-pub use instruments::{Meter, PadModel, Resistance, SkinModel, Sparkline, StickPad, Trace, TriggerGauge};
+pub use instruments::{
+    Meter, PadModel, Resistance, SkinModel, Sparkline, StickPad, Trace, TriggerGauge,
+};
 pub use interaction::Interaction;
 pub use layout::{Field, SectionHeader, SidebarItem, region, rule};
 pub use silhouette::PadSilhouette;
-pub use tokens::{Accent, Colors, Elevation, Status, Theme, Tone, elevate_overlay, motion, radius, size, space};
+pub use tokens::{
+    Accent, Colors, Elevation, Status, Theme, Tone, elevate_overlay, motion, radius, size, space,
+};
 pub use typography as ty;

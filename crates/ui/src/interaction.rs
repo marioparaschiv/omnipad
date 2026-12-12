@@ -19,8 +19,13 @@ pub enum Interaction {
 }
 
 impl Interaction {
-    pub const ALL: [Interaction; 5] =
-        [Interaction::Rest, Interaction::Hover, Interaction::Pressed, Interaction::Focus, Interaction::Disabled];
+    pub const ALL: [Interaction; 5] = [
+        Interaction::Rest,
+        Interaction::Hover,
+        Interaction::Pressed,
+        Interaction::Focus,
+        Interaction::Disabled,
+    ];
 
     pub fn name(self) -> &'static str {
         match self {
@@ -38,7 +43,13 @@ impl Interaction {
 }
 
 /// Fills `e` with `rest`, swapping to `hover` / `press` live, or paints the forced state.
-pub(crate) fn fill_states(e: El, state: Interaction, rest: Color, hover: Color, press: Color) -> El {
+pub(crate) fn fill_states(
+    e: El,
+    state: Interaction,
+    rest: Color,
+    hover: Color,
+    press: Color,
+) -> El {
     match state {
         Interaction::Hover => e.fill(hover),
         Interaction::Pressed => e.fill(press),
@@ -54,6 +65,14 @@ pub(crate) fn fill_states(e: El, state: Interaction, rest: Color, hover: Color, 
 /// The keyboard focus ring (always attached; drawn statically when forced) and the disabled dim.
 pub(crate) fn finish(t: &Theme, e: El, state: Interaction, offset: f32) -> El {
     let e = e.focus_ring(2.0, offset, t.c.focus);
-    let e = if state == Interaction::Focus { e.outline(2.0, offset, t.c.focus) } else { e };
-    if state.disabled() { e.layer_opacity(0.4) } else { e }
+    let e = if state == Interaction::Focus {
+        e.outline(2.0, offset, t.c.focus)
+    } else {
+        e
+    };
+    if state.disabled() {
+        e.layer_opacity(0.4)
+    } else {
+        e
+    }
 }

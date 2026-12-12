@@ -12,7 +12,13 @@ pub enum Scene {
 }
 
 impl Scene {
-    pub const ALL: [Scene; 5] = [Scene::Tokens, Scene::Controls, Scene::Glyphs, Scene::Instruments, Scene::Accent];
+    pub const ALL: [Scene; 5] = [
+        Scene::Tokens,
+        Scene::Controls,
+        Scene::Glyphs,
+        Scene::Instruments,
+        Scene::Accent,
+    ];
 
     pub fn title(self) -> &'static str {
         match self {

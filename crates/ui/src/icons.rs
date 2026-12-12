@@ -96,7 +96,9 @@ impl Icon {
 
     /// The icon's shape on the 24-unit grid with stroke width `stroke` points.
     pub fn shape(self, color: Color, stroke: f32) -> Shape {
-        let st = StrokeStyle::new().with_cap(LineCap::Round).with_join(LineJoin::Round);
+        let st = StrokeStyle::new()
+            .with_cap(LineCap::Round)
+            .with_join(LineJoin::Round);
         let s = |sh: Shape, d: &str| sh.stroke_svg_styled(d, stroke, &st, color);
         let f = |sh: Shape, d: &str| sh.fill_svg(d, color);
         let sh = Shape::new();
@@ -137,7 +139,10 @@ impl Icon {
                 f(sh, &circle(12.0, 12.0, 1.7))
             }
             Icon::Warning => {
-                let sh = s(sh, "M10.4 4.4 3 17.3a1.9 1.9 0 0 0 1.6 2.9h14.8a1.9 1.9 0 0 0 1.6-2.9L13.6 4.4a1.9 1.9 0 0 0-3.2 0z");
+                let sh = s(
+                    sh,
+                    "M10.4 4.4 3 17.3a1.9 1.9 0 0 0 1.6 2.9h14.8a1.9 1.9 0 0 0 1.6-2.9L13.6 4.4a1.9 1.9 0 0 0-3.2 0z",
+                );
                 let sh = s(sh, "M12 9.4v4.4");
                 f(sh, &circle(12.0, 16.9, 1.05))
             }
@@ -158,11 +163,17 @@ impl Icon {
                 s(sh, "M19.2 3.8v4.2H15")
             }
             Icon::Eye => {
-                let sh = s(sh, "M2.6 12C4.6 8 8 5.8 12 5.8S19.4 8 21.4 12C19.4 16 16 18.2 12 18.2S4.6 16 2.6 12z");
+                let sh = s(
+                    sh,
+                    "M2.6 12C4.6 8 8 5.8 12 5.8S19.4 8 21.4 12C19.4 16 16 18.2 12 18.2S4.6 16 2.6 12z",
+                );
                 s(sh, &circle(12.0, 12.0, 3.0))
             }
             Icon::EyeOff => {
-                let sh = s(sh, "M9.2 6.3A9 9 0 0 1 12 5.8c4 0 7.4 2.2 9.4 6.2a13 13 0 0 1-2.3 3.2M15.4 17.3A8.6 8.6 0 0 1 12 18.2C8 18.2 4.6 16 2.6 12a13 13 0 0 1 3.5-4.4");
+                let sh = s(
+                    sh,
+                    "M9.2 6.3A9 9 0 0 1 12 5.8c4 0 7.4 2.2 9.4 6.2a13 13 0 0 1-2.3 3.2M15.4 17.3A8.6 8.6 0 0 1 12 18.2C8 18.2 4.6 16 2.6 12a13 13 0 0 1 3.5-4.4",
+                );
                 let sh = s(sh, "M9.9 9.9a3 3 0 0 0 4.2 4.2");
                 s(sh, "M4 4l16 16")
             }
@@ -172,14 +183,26 @@ impl Icon {
 }
 
 fn battery_body(sh: Shape, stroke: f32, color: Color) -> Shape {
-    let st = StrokeStyle::new().with_cap(LineCap::Round).with_join(LineJoin::Round);
-    sh.stroke_svg_styled("M5 7.2h12.6a2 2 0 0 1 2 2v5.6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9.2a2 2 0 0 1 2-2z", stroke, &st, color)
-        .stroke_svg_styled("M22 10.4v3.2", stroke, &st, color)
+    let st = StrokeStyle::new()
+        .with_cap(LineCap::Round)
+        .with_join(LineJoin::Round);
+    sh.stroke_svg_styled(
+        "M5 7.2h12.6a2 2 0 0 1 2 2v5.6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9.2a2 2 0 0 1 2-2z",
+        stroke,
+        &st,
+        color,
+    )
+    .stroke_svg_styled("M22 10.4v3.2", stroke, &st, color)
 }
 
 /// An SVG circle path.
 pub(crate) fn circle(cx: f32, cy: f32, r: f32) -> String {
-    format!("M{} {cy}a{r} {r} 0 1 0 {} 0a{r} {r} 0 1 0 {} 0z", cx - r, 2.0 * r, -2.0 * r)
+    format!(
+        "M{} {cy}a{r} {r} 0 1 0 {} 0a{r} {r} 0 1 0 {} 0z",
+        cx - r,
+        2.0 * r,
+        -2.0 * r
+    )
 }
 
 /// An eight-tooth gear outline around (12, 12).
@@ -194,7 +217,10 @@ fn gear() -> String {
         for (frac, r) in [(0.0, inner), (0.15, outer), (0.45, outer), (0.6, inner)] {
             let a = a0 + frac * step;
             let (x, y) = (12.0 + r * a.cos(), 12.0 + r * a.sin());
-            d.push_str(&format!("{}{x:.2} {y:.2}", if d.is_empty() { "M" } else { "L" }));
+            d.push_str(&format!(
+                "{}{x:.2} {y:.2}",
+                if d.is_empty() { "M" } else { "L" }
+            ));
         }
     }
     d.push('z');
@@ -203,5 +229,7 @@ fn gear() -> String {
 
 /// `icon` at `size` points in `color`.
 pub fn icon(icon: Icon, size: f32, color: Color) -> El {
-    canvas(icon.shape(color, size::ICON_STROKE)).size(size, size).a11y_hidden()
+    canvas(icon.shape(color, size::ICON_STROKE))
+        .size(size, size)
+        .a11y_hidden()
 }

@@ -25,11 +25,26 @@ pub struct Accent {
 
 impl Accent {
     /// DualSense's default lightbar blue.
-    pub const BLUE: Accent = Accent { hue: 256.0, chroma: 0.16 };
-    pub const RED: Accent = Accent { hue: 22.0, chroma: 0.19 };
-    pub const GREEN: Accent = Accent { hue: 150.0, chroma: 0.17 };
-    pub const AMBER: Accent = Accent { hue: 70.0, chroma: 0.15 };
-    pub const VIOLET: Accent = Accent { hue: 300.0, chroma: 0.16 };
+    pub const BLUE: Accent = Accent {
+        hue: 256.0,
+        chroma: 0.16,
+    };
+    pub const RED: Accent = Accent {
+        hue: 22.0,
+        chroma: 0.19,
+    };
+    pub const GREEN: Accent = Accent {
+        hue: 150.0,
+        chroma: 0.17,
+    };
+    pub const AMBER: Accent = Accent {
+        hue: 70.0,
+        chroma: 0.15,
+    };
+    pub const VIOLET: Accent = Accent {
+        hue: 300.0,
+        chroma: 0.16,
+    };
 
     pub const fn new(hue: f32, chroma: f32) -> Accent {
         Accent { hue, chroma }
@@ -40,10 +55,19 @@ impl Accent {
     /// as a quiet graphite accent rather than a random hue.
     pub fn from_rgb([r, g, b]: [u8; 3]) -> Accent {
         let lin = |v: u8| srgb_decode(v as f32 / 255.0);
-        let [_, a, bb, _] = Color { r: lin(r), g: lin(g), b: lin(b), a: 1.0 }.to_oklab();
+        let [_, a, bb, _] = Color {
+            r: lin(r),
+            g: lin(g),
+            b: lin(b),
+            a: 1.0,
+        }
+        .to_oklab();
         let chroma = (a * a + bb * bb).sqrt();
         let hue = bb.atan2(a).to_degrees().rem_euclid(360.0);
-        Accent { hue, chroma: chroma.clamp(0.02, 0.19) }
+        Accent {
+            hue,
+            chroma: chroma.clamp(0.02, 0.19),
+        }
     }
 }
 
@@ -130,9 +154,15 @@ impl Colors {
         let acc = |l: f32, k: f32| oklch_mapped(l, c * k, h);
         let tone = |hue: f32, ch: f32| {
             if dark {
-                Tone { fg: oklch_mapped(0.76, ch, hue), subtle: oklch_mapped(0.27, ch * 0.3, hue) }
+                Tone {
+                    fg: oklch_mapped(0.76, ch, hue),
+                    subtle: oklch_mapped(0.27, ch * 0.3, hue),
+                }
             } else {
-                Tone { fg: oklch_mapped(0.54, ch, hue), subtle: oklch_mapped(0.955, ch * 0.22, hue) }
+                Tone {
+                    fg: oklch_mapped(0.54, ch, hue),
+                    subtle: oklch_mapped(0.955, ch * 0.22, hue),
+                }
             }
         };
         if dark {
@@ -223,7 +253,11 @@ pub(crate) fn ink_on(fill: Color, dark: bool) -> Color {
     };
     let (d, l) = (ratio(fill, dark_ink), ratio(fill, light_ink));
     // Light mode prefers white ink unless it clearly fails (yellow, lime).
-    if (dark && d >= l) || (!dark && l < 3.0 && d > l) { dark_ink } else { light_ink }
+    if (dark && d >= l) || (!dark && l < 3.0 && d > l) {
+        dark_ink
+    } else {
+        light_ink
+    }
 }
 
 /// The 4-point spacing scale.
@@ -330,7 +364,10 @@ impl Theme {
 
     /// The same theme with another accent (e.g. a newly connected pad's lightbar).
     pub fn with_accent(self, accent: Accent) -> Theme {
-        Theme { hair: self.hair, ..Theme::new(self.dark, accent) }
+        Theme {
+            hair: self.hair,
+            ..Theme::new(self.dark, accent)
+        }
     }
 
     /// The status tone named by `status`.
@@ -339,8 +376,14 @@ impl Theme {
             Status::Ok => self.c.ok,
             Status::Warn | Status::Pending => self.c.warn,
             Status::Danger => self.c.danger,
-            Status::Accent => Tone { fg: self.c.accent, subtle: self.c.accent_subtle },
-            Status::Idle => Tone { fg: self.c.text_3, subtle: self.c.control },
+            Status::Accent => Tone {
+                fg: self.c.accent,
+                subtle: self.c.accent_subtle,
+            },
+            Status::Idle => Tone {
+                fg: self.c.text_3,
+                subtle: self.c.control,
+            },
         }
     }
 }

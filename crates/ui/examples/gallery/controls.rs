@@ -3,8 +3,8 @@
 
 use omnipad_ui::ty::{CAPTION, LABEL, txt};
 use omnipad_ui::{
-    Button, Family, Field, Icon, IconButton, Interaction, PadSilhouette, SegmentedControl, Select, SidebarItem, Slider, Status, Switch, Theme, Variant, radius,
-    region, space,
+    Button, Family, Field, Icon, IconButton, Interaction, PadSilhouette, SegmentedControl, Select,
+    SidebarItem, Slider, Status, Switch, Theme, Variant, radius, region, space,
 };
 use rune::{El, col, el, row};
 
@@ -27,7 +27,12 @@ fn matrix(t: &Theme) -> El {
         .center_y()
         .child(el().w(LABEL_W))
         .children(Interaction::ALL.map(|st| txt(st.name(), CAPTION, t.c.text_3).w(CELL_W)));
-    let variants = [("Primary", Variant::Primary), ("Secondary", Variant::Secondary), ("Ghost", Variant::Ghost), ("Danger", Variant::Danger)];
+    let variants = [
+        ("Primary", Variant::Primary),
+        ("Secondary", Variant::Secondary),
+        ("Ghost", Variant::Ghost),
+        ("Danger", Variant::Danger),
+    ];
     let mut m = col().child(head);
     for (name, v) in variants {
         let label = match v {
@@ -35,28 +40,80 @@ fn matrix(t: &Theme) -> El {
             Variant::Primary => "Apply",
             _ => "Calibrate",
         };
-        m = m.child(matrix_row(t, name, |st| Button::new(label).variant(v).state(st).build(t)));
+        m = m.child(matrix_row(t, name, |st| {
+            Button::new(label).variant(v).state(st).build(t)
+        }));
     }
-    m.child(matrix_row(t, "Small, icon", |st| Button::new("Rescan").icon(Icon::Refresh).secondary().small().state(st).build(t)))
-        .child(matrix_row(t, "Icon button", |st| {
-            row()
-                .gap(space::S3)
-                .center_y()
-                .child(IconButton::new(Icon::Settings, "Settings").state(st).build(t))
-                .child(IconButton::new(Icon::Eye, "Show raw").active(true).state(st).build(t))
-                .child(IconButton::new(Icon::Plus, "Add").secondary().small().state(st).build(t))
-        }))
-        .child(matrix_row(t, "Switch", |st| row().gap(space::S3).child(Switch::new(true).label("On").state(st).build(t)).child(Switch::new(false).label("Off").state(st).build(t))))
-        .child(matrix_row(t, "Segmented", |st| SegmentedControl::new(format!("seg-{}", st.name()), ["Off", "Aim", "Always"]).selected(1).small().segment_width(54.0).state(st).build(t)))
-        .child(matrix_row(t, "Slider", |st| Slider::new(format!("sl-{}", st.name()), 0.62).width(110.0).readout("62%").readout_width(34.0).state(st).build(t)))
-        .child(matrix_row(t, "Select", |st| {
-            let mut layer = Vec::new();
-            Select::new(format!("se-{}", st.name()), [("fps", "Shooter")]).current(Some("fps")).width(150.0).state(st).build(t, &mut layer)
-        }))
+    m.child(matrix_row(t, "Small, icon", |st| {
+        Button::new("Rescan")
+            .icon(Icon::Refresh)
+            .secondary()
+            .small()
+            .state(st)
+            .build(t)
+    }))
+    .child(matrix_row(t, "Icon button", |st| {
+        row()
+            .gap(space::S3)
+            .center_y()
+            .child(
+                IconButton::new(Icon::Settings, "Settings")
+                    .state(st)
+                    .build(t),
+            )
+            .child(
+                IconButton::new(Icon::Eye, "Show raw")
+                    .active(true)
+                    .state(st)
+                    .build(t),
+            )
+            .child(
+                IconButton::new(Icon::Plus, "Add")
+                    .secondary()
+                    .small()
+                    .state(st)
+                    .build(t),
+            )
+    }))
+    .child(matrix_row(t, "Switch", |st| {
+        row()
+            .gap(space::S3)
+            .child(Switch::new(true).label("On").state(st).build(t))
+            .child(Switch::new(false).label("Off").state(st).build(t))
+    }))
+    .child(matrix_row(t, "Segmented", |st| {
+        SegmentedControl::new(format!("seg-{}", st.name()), ["Off", "Aim", "Always"])
+            .selected(1)
+            .small()
+            .segment_width(54.0)
+            .state(st)
+            .build(t)
+    }))
+    .child(matrix_row(t, "Slider", |st| {
+        Slider::new(format!("sl-{}", st.name()), 0.62)
+            .width(110.0)
+            .readout("62%")
+            .readout_width(34.0)
+            .state(st)
+            .build(t)
+    }))
+    .child(matrix_row(t, "Select", |st| {
+        let mut layer = Vec::new();
+        Select::new(format!("se-{}", st.name()), [("fps", "Shooter")])
+            .current(Some("fps"))
+            .width(150.0)
+            .state(st)
+            .build(t, &mut layer)
+    }))
 }
 
 fn settings(s: &State, t: &Theme, layer: &mut Vec<El>) -> El {
-    let profiles = [("default", "Default"), ("fps", "Shooter"), ("racing", "Racing"), ("desktop", "Desktop mouse")];
+    let profiles = [
+        ("default", "Default"),
+        ("fps", "Shooter"),
+        ("racing", "Racing"),
+        ("desktop", "Desktop mouse"),
+    ];
     let select = Select::new("profile", profiles)
         .detail("fps", "Gyro aim, short dead zone")
         .detail("racing", "Wide trigger range")
@@ -77,11 +134,23 @@ fn settings(s: &State, t: &Theme, layer: &mut Vec<El>) -> El {
         .w(560.0)
         .gap(0.0)
         .py(space::S2)
-        .child(Field::new("Profile").description("What this pad does when a game is focused").control(select).control_width(w).build(t))
+        .child(
+            Field::new("Profile")
+                .description("What this pad does when a game is focused")
+                .control(select)
+                .control_width(w)
+                .build(t),
+        )
         .child(
             Field::new("Haptics")
                 .description("Pass rumble through to the pad")
-                .control(Switch::new(s.haptics).key("haptics").label("Haptics").on_toggle(|s: &mut State| s.haptics = !s.haptics).build(t))
+                .control(
+                    Switch::new(s.haptics)
+                        .key("haptics")
+                        .label("Haptics")
+                        .on_toggle(|s: &mut State| s.haptics = !s.haptics)
+                        .build(t),
+                )
                 .control_width(w)
                 .divider(true)
                 .build(t),
@@ -106,7 +175,12 @@ fn settings(s: &State, t: &Theme, layer: &mut Vec<El>) -> El {
         .child(
             Field::new("Gyro")
                 .description("When the gyro steers the camera")
-                .control(SegmentedControl::new("mode", ["Off", "Aim", "Always"]).selected(s.mode).on_select(|s: &mut State, i| s.mode = i).build(t))
+                .control(
+                    SegmentedControl::new("mode", ["Off", "Aim", "Always"])
+                        .selected(s.mode)
+                        .on_select(|s: &mut State, i| s.mode = i)
+                        .build(t),
+                )
                 .control_width(w)
                 .divider(true)
                 .build(t),
@@ -115,7 +189,12 @@ fn settings(s: &State, t: &Theme, layer: &mut Vec<El>) -> El {
 
 /// An open select whose menu hangs below its trigger.
 fn menu(s: &State, t: &Theme, layer: &mut Vec<El>) -> El {
-    let curves = [("linear", "Linear"), ("smooth", "Smooth"), ("precise", "Precise"), ("aggressive", "Aggressive")];
+    let curves = [
+        ("linear", "Linear"),
+        ("smooth", "Smooth"),
+        ("precise", "Precise"),
+        ("aggressive", "Aggressive"),
+    ];
     Select::new("curve", curves)
         .detail("smooth", "Gentle near centre")
         .detail("precise", "Slow first half")
@@ -145,20 +224,53 @@ fn sidebar(t: &Theme) -> El {
                 .selected(true)
                 .build(t),
         )
-        .child(SidebarItem::new("p2", "Xbox Wireless").meta("Bluetooth · 62%").leading(pad(Family::Xbox).build(t)).status(Status::Warn).state(Interaction::Hover).build(t))
-        .child(SidebarItem::new("p3", "Switch Pro").meta("Pairing…").leading(pad(Family::Nintendo).build(t)).status(Status::Pending).build(t))
+        .child(
+            SidebarItem::new("p2", "Xbox Wireless")
+                .meta("Bluetooth · 62%")
+                .leading(pad(Family::Xbox).build(t))
+                .status(Status::Warn)
+                .state(Interaction::Hover)
+                .build(t),
+        )
+        .child(
+            SidebarItem::new("p3", "Switch Pro")
+                .meta("Pairing…")
+                .leading(pad(Family::Nintendo).build(t))
+                .status(Status::Pending)
+                .build(t),
+        )
 }
 
 pub fn view(s: &State, t: &Theme, layer: &mut Vec<El>) -> El {
     col()
         .gap(space::S8)
-        .child(section(t, "States", "forced, so they sit side by side", matrix(t)))
+        .child(section(
+            t,
+            "States",
+            "forced, so they sit side by side",
+            matrix(t),
+        ))
         .child(
             row()
                 .gap(space::S10)
                 .items_start()
-                .child(section(t, "Setting rows", "label left, control column right", settings(s, t, layer)))
-                .child(section(t, "Sidebar", "selected, hovered, pending", sidebar(t)))
-                .child(section(t, "Menu", "open, anchored, keyboard-driven", menu(s, t, layer))),
+                .child(section(
+                    t,
+                    "Setting rows",
+                    "label left, control column right",
+                    settings(s, t, layer),
+                ))
+                .child(section(
+                    t,
+                    "Sidebar",
+                    "selected, hovered, pending",
+                    sidebar(t),
+                ))
+                .child(section(
+                    t,
+                    "Menu",
+                    "open, anchored, keyboard-driven",
+                    menu(s, t, layer),
+                )),
         )
 }

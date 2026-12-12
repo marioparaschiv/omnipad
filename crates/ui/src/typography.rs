@@ -24,11 +24,20 @@ pub const LABEL: TextStyle = TextStyle::new(12.0, 500.0).tracking(0.06).lh(16.0)
 pub const CAPTION: TextStyle = TextStyle::new(11.5, 400.0).tracking(0.1).lh(15.0);
 
 /// A big live readout.
-pub const NUM_LG: TextStyle = TextStyle::new(20.0, 500.0).tracking(-0.3).lh(24.0).features(TNUM);
+pub const NUM_LG: TextStyle = TextStyle::new(20.0, 500.0)
+    .tracking(-0.3)
+    .lh(24.0)
+    .features(TNUM);
 /// A live readout in a row.
-pub const NUM: TextStyle = TextStyle::new(13.0, 500.0).tracking(0.0).lh(18.0).features(TNUM);
+pub const NUM: TextStyle = TextStyle::new(13.0, 500.0)
+    .tracking(0.0)
+    .lh(18.0)
+    .features(TNUM);
 /// A live readout under an instrument.
-pub const NUM_SM: TextStyle = TextStyle::new(11.5, 500.0).tracking(0.1).lh(15.0).features(TNUM);
+pub const NUM_SM: TextStyle = TextStyle::new(11.5, 500.0)
+    .tracking(0.1)
+    .lh(15.0)
+    .features(TNUM);
 /// Raw bytes and identifiers.
 pub const MONO: TextStyle = TextStyle::new(12.0, 400.0).family(Family::Mono).lh(16.0);
 
@@ -66,9 +75,17 @@ pub fn t3(t: &Theme, s: impl Into<String>, style: TextStyle) -> El {
 /// `v` with an explicit sign and `places` decimals, the minus a real minus (U+2212) so signed
 /// columns line up with tabular figures.
 pub fn signed(v: f32, places: usize) -> String {
-    let v = if v.abs() < 0.5 * 10f32.powi(-(places as i32)) { 0.0 } else { v };
+    let v = if v.abs() < 0.5 * 10f32.powi(-(places as i32)) {
+        0.0
+    } else {
+        v
+    };
     let s = format!("{:.*}", places, v.abs());
-    if v < 0.0 { format!("\u{2212}{s}") } else { format!("+{s}") }
+    if v < 0.0 {
+        format!("\u{2212}{s}")
+    } else {
+        format!("+{s}")
+    }
 }
 
 /// `v` (0..1) as a whole percentage.

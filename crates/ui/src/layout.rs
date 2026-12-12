@@ -11,7 +11,11 @@ use crate::typography::{BODY_STRONG, CAPTION, HEADING, LABEL, txt};
 
 /// A tonal region: lifted off the surface by tone alone, no border, no shadow.
 pub fn region(t: &Theme) -> El {
-    col().padding(space::S5).gap(space::S4).radius(radius::LG).fill(t.c.raised)
+    col()
+        .padding(space::S5)
+        .gap(space::S4)
+        .radius(radius::LG)
+        .fill(t.c.raised)
 }
 
 /// A hairline rule, horizontal.
@@ -31,7 +35,13 @@ pub struct Field {
 
 impl Field {
     pub fn new(label: impl Into<String>) -> Field {
-        Field { label: label.into(), description: None, control: None, control_w: 280.0, divider: false }
+        Field {
+            label: label.into(),
+            description: None,
+            control: None,
+            control_w: 280.0,
+            divider: false,
+        }
     }
 
     pub fn description(mut self, d: impl Into<String>) -> Self {
@@ -57,7 +67,12 @@ impl Field {
     }
 
     pub fn build(self, t: &Theme) -> El {
-        let mut text_col = col().grow(1.0).shrink().gap(2.0).child(txt(self.label.clone(), BODY_STRONG, t.c.text));
+        let mut text_col =
+            col()
+                .grow(1.0)
+                .shrink()
+                .gap(2.0)
+                .child(txt(self.label.clone(), BODY_STRONG, t.c.text));
         if let Some(d) = self.description {
             text_col = text_col.child(txt(d, CAPTION, t.c.text_2).wrap());
         }
@@ -71,7 +86,11 @@ impl Field {
             .label(self.label)
             .child(text_col)
             .child(row().w(self.control_w).center_y().children(self.control));
-        if self.divider { col().w_full().child(rule(t)).child(r) } else { r }
+        if self.divider {
+            col().w_full().child(rule(t)).child(r)
+        } else {
+            r
+        }
     }
 }
 
@@ -84,7 +103,11 @@ pub struct SectionHeader {
 
 impl SectionHeader {
     pub fn new(title: impl Into<String>) -> SectionHeader {
-        SectionHeader { title: title.into(), meta: None, trailing: None }
+        SectionHeader {
+            title: title.into(),
+            meta: None,
+            trailing: None,
+        }
     }
 
     pub fn meta(mut self, meta: impl Into<String>) -> Self {
@@ -103,7 +126,13 @@ impl SectionHeader {
             .items_baseline()
             .child(txt(self.title.clone(), HEADING, t.c.text).role("heading"))
             .children(self.meta.map(|m| txt(m, LABEL, t.c.text_3)));
-        row().w_full().min_h(28.0).center_y().justify_between().child(left).children(self.trailing)
+        row()
+            .w_full()
+            .min_h(28.0)
+            .center_y()
+            .justify_between()
+            .child(left)
+            .children(self.trailing)
     }
 }
 
@@ -166,8 +195,19 @@ impl SidebarItem {
 
     pub fn build(self, t: &Theme) -> El {
         let c = &t.c;
-        let (rest, hover, press) = if self.selected { (c.raised, c.raised, c.raised) } else { (c.canvas, c.surface, c.control_press.mix(c.canvas, 0.6)) };
-        let mut text_col = col().grow(1.0).shrink().gap(1.0).child(txt(self.title.clone(), BODY_STRONG, if self.selected { c.text } else { c.text_2 }).truncate());
+        let (rest, hover, press) = if self.selected {
+            (c.raised, c.raised, c.raised)
+        } else {
+            (c.canvas, c.surface, c.control_press.mix(c.canvas, 0.6))
+        };
+        let mut text_col = col().grow(1.0).shrink().gap(1.0).child(
+            txt(
+                self.title.clone(),
+                BODY_STRONG,
+                if self.selected { c.text } else { c.text_2 },
+            )
+            .truncate(),
+        );
         if let Some(m) = self.meta {
             text_col = text_col.child(txt(m, CAPTION, c.text_3).truncate());
         }
@@ -186,11 +226,20 @@ impl SidebarItem {
             .children(self.status.map(|s| StatusDot::new(s).build(t)));
         if self.selected {
             // A short accent tick on the leading edge marks the live selection.
-            r = r.child(el().absolute(0.0, 16.0).size(3.0, 20.0).corners([0.0, 2.0, 2.0, 0.0]).fill(c.accent).a11y_hidden());
+            r = r.child(
+                el().absolute(0.0, 16.0)
+                    .size(3.0, 20.0)
+                    .corners([0.0, 2.0, 2.0, 0.0])
+                    .fill(c.accent)
+                    .a11y_hidden(),
+            );
         }
         let r = fill_states(r, self.state, rest, hover, press);
         let r = finish(t, r, self.state, -1.0);
-        let mut b = headless::Button::new(r).label(self.title).disabled(self.state.disabled()).pressed(self.selected);
+        let mut b = headless::Button::new(r)
+            .label(self.title)
+            .disabled(self.state.disabled())
+            .pressed(self.selected);
         if let Some(p) = self.press {
             b = b.on_press(p);
         }

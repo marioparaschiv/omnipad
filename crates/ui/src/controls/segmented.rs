@@ -20,7 +20,10 @@ pub struct SegmentedControl {
 const PAD: f32 = 2.0;
 
 impl SegmentedControl {
-    pub fn new<L: Into<String>>(key: impl Into<String>, labels: impl IntoIterator<Item = L>) -> SegmentedControl {
+    pub fn new<L: Into<String>>(
+        key: impl Into<String>,
+        labels: impl IntoIterator<Item = L>,
+    ) -> SegmentedControl {
         SegmentedControl {
             key: key.into(),
             labels: labels.into_iter().map(Into::into).collect(),
@@ -62,14 +65,21 @@ impl SegmentedControl {
 
     /// Called with the chosen index on click or arrow keys.
     pub fn on_select<S: 'static>(mut self, f: impl Fn(&mut S, usize) + 'static) -> Self {
-        self.on_select = Some(Box::new(move |seg: Segmented| seg.on_select(move |s: &mut S, i, _: &str| f(s, i))));
+        self.on_select = Some(Box::new(move |seg: Segmented| {
+            seg.on_select(move |s: &mut S, i, _: &str| f(s, i))
+        }));
         self
     }
 
     pub fn build(self, t: &Theme) -> El {
         let c = &t.c;
         let h = if self.small { 24.0 } else { 30.0 };
-        let longest = self.labels.iter().map(|l| l.chars().count()).max().unwrap_or(1) as f32;
+        let longest = self
+            .labels
+            .iter()
+            .map(|l| l.chars().count())
+            .max()
+            .unwrap_or(1) as f32;
         let seg_w = self.segment_w.unwrap_or((longest * 6.9 + 26.0).round());
         let n = self.labels.len().max(1);
         let w = seg_w * n as f32 + PAD * 2.0;
@@ -81,7 +91,11 @@ impl SegmentedControl {
             .absolute(PAD + sel as f32 * seg_w, PAD)
             .radius(radius::SM)
             .fill(c.thumb)
-            .shadow(t.elevation.contact.0, t.elevation.contact.1, t.elevation.contact.2)
+            .shadow(
+                t.elevation.contact.0,
+                t.elevation.contact.1,
+                t.elevation.contact.2,
+            )
             .lead(motion::LEAD, motion::CONTROL)
             .a11y_hidden();
         let state = self.state;
@@ -98,7 +112,14 @@ impl SegmentedControl {
                     .size(seg_w, ih)
                     .center()
                     .radius(radius::SM)
-                    .child(txt(st.label, LABEL, if st.selected { text_on } else { text_off }).a11y_hidden());
+                    .child(
+                        txt(
+                            st.label,
+                            LABEL,
+                            if st.selected { text_on } else { text_off },
+                        )
+                        .a11y_hidden(),
+                    );
                 if !st.selected {
                     e = match state {
                         Interaction::Hover if st.index == (sel + 1) % n => e.fill(hover),
@@ -108,7 +129,12 @@ impl SegmentedControl {
                 }
                 e.focus_ring(2.0, 1.0, focus)
             });
-        seg = seg.items(self.labels.iter().enumerate().map(|(i, l)| SegmentedItem::new(format!("{i}"), l.clone())));
+        seg = seg.items(
+            self.labels
+                .iter()
+                .enumerate()
+                .map(|(i, l)| SegmentedItem::new(format!("{i}"), l.clone())),
+        );
         if let Some(f) = self.on_select {
             seg = f(seg);
         }
@@ -123,6 +149,10 @@ impl SegmentedControl {
         if state == Interaction::Focus {
             track = track.outline(2.0, 2.0, c.focus);
         }
-        if state.disabled() { track.layer_opacity(0.4) } else { track }
+        if state.disabled() {
+            track.layer_opacity(0.4)
+        } else {
+            track
+        }
     }
 }
